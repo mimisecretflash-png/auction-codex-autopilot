@@ -1,0 +1,201 @@
+{
+  "scope": "actual fresh synthetic Codex frontend fault; no-fault and multi-role fixtures; hash and fault checks; no production or remote writes",
+  "base": "a2889d47649fb725f56811d4fc5a70f7d079b6a3",
+  "source_sha256": {
+    "pilot_checks.py": "934a4219fec1283f569461466c2f2c6712aa01015abee85af66f6d9e1a227a41",
+    "pilot_flow.py": "c290474cada25252cfc12ce8e9c9d8f441a2724561f162610d4fa6f8b65cb4a5",
+    "pilot_fault_fixture.py": "6428083974464e5f01e6397c579b460425f40d0b0e7dc080704a20810f62d404",
+    "verify_faults.py": "3a661cc3285e66024019648dbab55408799a7eaa50c5b0a14ce932bf6042c74d",
+    "verify_round3.py": "6efacbb5828e6cacf5f6cc6e6987a62a56eeb46b9b1ca9b065fea8d31b1a54b5"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "crewai": "1.15.51",
+    "codex": "codex-cli 0.177.3"
+  },
+  "utc": "2026-12-16T13:19:11.862150+00:00",
+  "checks": {
+    "legacy_missing_hash_rejected": {
+      "pass": true
+    },
+    "live_frontend": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "7e44dafa-3799-4ddb-9850-6c9f8e2f3af1",
+      "summary_sha256": "8f886577929d211c1e90b73ab03cce34148aa7c4dc4951f0f2ef8be41a84be63",
+      "log_sha256": "6a7609853c977463d54ec1953ff9aedf9607d18f703346ff1c4a697b2bef9835",
+      "attempts": {
+        "frontend": 2,
+        "backend": 1,
+        "database": 1
+      },
+      "failures": [
+        {
+          "attempt": 1,
+          "bad": [
+            "frontend"
+          ]
+        }
+      ],
+      "main_calls": 0,
+      "overlap_s": 11.8071,
+      "review_inputs": [
+        {
+          "frontend": "INJECTED_BAD",
+          "backend": "BETA_29",
+          "database": "GAMMA_43"
+        },
+        {
+          "frontend": "ALPHA_17",
+          "backend": "BETA_29",
+          "database": "GAMMA_43"
+        }
+      ]
+    },
+    "live_reopen": {
+      "pass": true,
+      "exit": 0,
+      "log_sha256": "3473e736dc751e32b538d9c785daaccac8c313841972527a49323a1d7f6a13a6",
+      "result_count": 6,
+      "records": {
+        "backend-1": "a8be9ee2ae76305b57575aa80c3d55ae1745c2e086822bdcc8137c882d6f1078",
+        "database-1": "dc8a498c84ad4103e188f4e88f3225bf3de6fe1338a0bb7c4fe6152daccafcfc",
+        "frontend-1": "54a64f575d8e8bc9aad93689f48b75793666642b49997cc724b342faf1db9607",
+        "frontend-2": "f2562f15f2ffa046a301ba08a81beba3dd960583a5c7220a22c399fe3f23020a",
+        "independent-review-1": "e7e5a6f44336b2b21bc937dd3ddca57a1ca8de48a65f584fdfca9e04081343a3",
+        "independent-review-2": "853342825c6a1cf39a1ac855f6db4913c7320dbf7589107588bf23f18a3ea0de"
+      }
+    },
+    "reject_missing_events_sha256": {
+      "pass": true
+    },
+    "reject_missing_stderr_sha256": {
+      "pass": true
+    },
+    "reject_tampered_events.jsonl": {
+      "pass": true
+    },
+    "reject_tampered_stderr.log": {
+      "pass": true
+    },
+    "fixture_clean": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "4619b053-e666-47ec-ac96-19528d4a7a5f",
+      "summary_sha256": "79503d0ee1baee2b3fe01e385822e497b1069bd99cb7f41089214739a38248a8",
+      "log_sha256": "5d2537d90a490fb7012f67fd5426b4054a5b5f19b35ba6709d9157fef53577ac",
+      "attempts": {
+        "frontend": 1,
+        "backend": 1,
+        "database": 1
+      },
+      "failures": [],
+      "main_calls": 0,
+      "overlap_s": 0.3514,
+      "review_inputs": [
+        {
+          "frontend": "ALPHA_17",
+          "backend": "BETA_29",
+          "database": "GAMMA_43"
+        }
+      ]
+    },
+    "fixture_multi": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "3e30dba1-ea89-4ab5-8e49-a67a2f003a53",
+      "summary_sha256": "0001767c3e13d540e7bfaa0ff6e1c7394db11a1ad367e971adcebb189bb45837",
+      "log_sha256": "726092de02224b5405c060937e802327fa636e730f38b620698a045fb4db8963",
+      "attempts": {
+        "frontend": 2,
+        "backend": 1,
+        "database": 2
+      },
+      "failures": [
+        {
+          "attempt": 1,
+          "bad": [
+            "database",
+            "frontend"
+          ]
+        }
+      ],
+      "main_calls": 0,
+      "overlap_s": 0.3297,
+      "review_inputs": [
+        {
+          "frontend": "INJECTED_BAD",
+          "backend": "BETA_29",
+          "database": "INJECTED_BAD"
+        },
+        {
+          "frontend": "ALPHA_17",
+          "backend": "BETA_29",
+          "database": "GAMMA_43"
+        }
+      ]
+    },
+    "negative_suite": {
+      "pass": true,
+      "exit": 0,
+      "log_sha256": "f650734ec0493080673335d636a035b074f7a58402f8a03247fc487ed211d619",
+      "evidence": {
+        "utc": "2026-12-16T13:19:11.697672+00:00",
+        "scope": "fixture fault injection only; no GitHub or Slack writes",
+        "checks": {
+          "two_failures": {
+            "pass": true,
+            "exit": 2,
+            "run_id": "163f569b-1b49-4675-a200-c656b02c1767",
+            "status": "BLOCKED",
+            "failures": [
+              {
+                "attempt": 1,
+                "bad": [
+                  "backend"
+                ]
+              },
+              {
+                "attempt": 2,
+                "bad": [
+                  "backend"
+                ]
+              }
+            ],
+            "reason": "Two failures",
+            "fixture_injected_candidates": {
+              "frontend": "ALPHA_17",
+              "backend": "INJECTED_SECOND_BAD",
+              "database": "GAMMA_43"
+            },
+            "review_inputs": [
+              {
+                "frontend": "ALPHA_17",
+                "backend": "INJECTED_BAD",
+                "database": "GAMMA_43"
+              },
+              {
+                "frontend": "ALPHA_17",
+                "backend": "INJECTED_SECOND_BAD",
+                "database": "GAMMA_43"
+              }
+            ]
+          },
+          "unknown_result_fail_closed": {
+            "pass": true,
+            "crash_exit": 73,
+            "resume_exit": 1,
+            "run_id": "5a583ee0-77c5-41b6-b1d2-728e148c27a7",
+            "unknown_intent_preserved": true,
+            "backend_result_exists": false
+          },
+          "single_instance": {
+            "pass": true,
+            "exit": 1,
+            "run_id": "aa5d677a-cdef-43ad-b538-5298fd1272de"
+          }
+        }
+      }
+    }
+  }
+}

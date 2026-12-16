@@ -1,0 +1,119 @@
+{
+  "scope": "review repair regression; original actual model streams replayed; new runs fixture-only; no new Codex requests or remote writes",
+  "source_base": "227d36b63d8e674dbfb206b6ce658d12bd112d99",
+  "source_sha256": {
+    "pilot_checks.py": "0239ee1a8ae94c03b5423d44a441e465f9653304a5dc7bb3dc508bb920085c33",
+    "pilot_flow.py": "dfc94df85a20a0a8f784097403fa51cc7bf6f35002b2ecc2a75b8cef8484697b",
+    "pilot_fault_fixture.py": "a7951ffb1f0af67084f7b974ee81815e6d383a0e1b45fbb12c1f33f0de5b5533",
+    "verify_faults.py": "b402e2efc92bb14d4486ea0be9ab713ea0e221b5a009cbe26f60719e0089538b"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "crewai": "1.15.51",
+    "codex_original": "0.177.3"
+  },
+  "utc": "2026-12-16T13:05:12.195565+00:00",
+  "checks": {
+    "replay_backend-1": {
+      "pass": true,
+      "event_sha256": "f11c9a50595fe17d3eb949b5fd9bc300fdb8a34cb503cded6e4619ddfbe99825",
+      "thread_id": "01a27ec3-4406-7063-9412-d865adae0e58"
+    },
+    "replay_backend-2": {
+      "pass": true,
+      "event_sha256": "b4f41a36329a2c0872c4a8b55609664a04dbe568de27fb39e079b0ed9e1298e2",
+      "thread_id": "01a27ec4-2f6d-7ec0-b879-86ff30e93bc4"
+    },
+    "replay_database-1": {
+      "pass": true,
+      "event_sha256": "ab1bb98afffe2a7ad7c24f887956e3d5f73170a1780ef592c5c0ab5dda9318dd",
+      "thread_id": "01a27ec3-43f8-7f92-b8bf-dcdd19d26b01"
+    },
+    "replay_frontend-1": {
+      "pass": true,
+      "event_sha256": "8c671a68847256ecfb43093092198e1f299d0adca30062f8912dc0cb6469bb40",
+      "thread_id": "01a27ec3-4406-77b1-8488-085951b406c0"
+    },
+    "replay_independent-review-1": {
+      "pass": true,
+      "event_sha256": "4abc2b81254591014a5412de5a635711e966c5a4b853f0d5308efd8285909866",
+      "thread_id": "01a27ec3-6a87-7a90-973c-c99964bc9ff4"
+    },
+    "replay_independent-review-2": {
+      "pass": true,
+      "event_sha256": "4397ce09574381cf16bfc4f26d36d581a41d76eba580d45fbbc3b5ec315fd6ca",
+      "thread_id": "01a27ec4-5186-74d3-984e-e1981cb71568"
+    },
+    "reject_truncated": {
+      "pass": true
+    },
+    "reject_malformed": {
+      "pass": true
+    },
+    "reject_failed_terminal": {
+      "pass": true
+    },
+    "reject_multiple_turns": {
+      "pass": true
+    },
+    "live_resume_revalidated": {
+      "pass": true,
+      "exit": 0,
+      "original_thread_count": 6,
+      "recovered_thread_count": 6
+    },
+    "tampered_completion_rejected": {
+      "pass": true,
+      "exit": 1
+    },
+    "fresh_fixture": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "0256a38d-1be7-4f14-a6c3-1c02b59590db"
+    },
+    "negative_suite": {
+      "pass": true,
+      "exit": 0,
+      "evidence": {
+        "utc": "2026-12-16T13:05:12.090268+00:00",
+        "scope": "fixture fault injection only; no GitHub or Slack writes",
+        "checks": {
+          "two_failures": {
+            "pass": true,
+            "exit": 2,
+            "run_id": "da8e4a28-2797-4869-96b0-2967a96256a8",
+            "status": "BLOCKED",
+            "failures": [
+              {
+                "attempt": 1,
+                "bad": [
+                  "backend"
+                ]
+              },
+              {
+                "attempt": 2,
+                "bad": [
+                  "backend"
+                ]
+              }
+            ],
+            "reason": "Two failures"
+          },
+          "unknown_result_fail_closed": {
+            "pass": true,
+            "crash_exit": 73,
+            "resume_exit": 1,
+            "run_id": "f929add8-d459-49e1-be22-8e61a4bc7cb7",
+            "unknown_intent_preserved": true,
+            "backend_result_exists": false
+          },
+          "single_instance": {
+            "pass": true,
+            "exit": 1,
+            "run_id": "6f9fdbe7-69ce-42a2-885c-17a86f86b8e0"
+          }
+        }
+      }
+    }
+  }
+}

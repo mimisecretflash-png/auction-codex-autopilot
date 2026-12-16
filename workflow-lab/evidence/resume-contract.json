@@ -1,0 +1,39 @@
+{
+  "scope": "resume argument contract only; copies of completed fixtures, no new Codex calls",
+  "base": "155f9ec2f94fa6a2ea4af253bb8fa24c1418632f",
+  "source_sha256": {
+    "pilot_flow.py": "c290474cada25252cfc12ce8e9c9d8f441a2724561f162610d4fa6f8b65cb4a5",
+    "pilot_checks.py": "934a4219fec1283f569461466c2f2c6712aa01015abee85af66f6d9e1a227a41",
+    "verify_resume_contract.py": "45dddc6262eac6ceaf6a9fef37222ec4a25e49bfe2518a197ffd84b056905448"
+  },
+  "utc": "2026-12-16T13:22:13.792344+00:00",
+  "checks": {
+    "clean_resume": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "4619b053-e666-47ec-ac96-19528d4a7a5f",
+      "injection": "none",
+      "unchanged_records": true,
+      "record_count": 4,
+      "log_sha256": "b89237a9c00e51d3144b4be66889e78cd2a535c6d6e2c52a551c28bfc00245db"
+    },
+    "multi_resume": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "3e30dba1-ea89-4ab5-8e49-a67a2f003a53",
+      "injection": "frontend,database",
+      "unchanged_records": true,
+      "record_count": 7,
+      "log_sha256": "138be8c1ceac3760da251b8dc132132252839178298ab0477363e9df464ac374"
+    },
+    "wrong_policy_rejected": {
+      "pass": true,
+      "exit": 1,
+      "run_id": "4619b053-e666-47ec-ac96-19528d4a7a5f",
+      "injection": "backend",
+      "unchanged_records": true,
+      "record_count": 4,
+      "log_sha256": "5fcd4b0d42228bab7fd073e3d9537e8c41ab0e1d44380d5370b5c474aa4577e9"
+    }
+  }
+}

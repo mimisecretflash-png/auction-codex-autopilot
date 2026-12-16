@@ -1,0 +1,40 @@
+{
+  "utc": "2026-12-16T12:49:42.272615+00:00",
+  "scope": "fixture fault injection only; no GitHub or Slack writes",
+  "checks": {
+    "two_failures": {
+      "pass": true,
+      "exit": 2,
+      "run_id": "89497fbc-5e55-4f67-8ad8-ff19495e9ad7",
+      "status": "BLOCKED",
+      "failures": [
+        {
+          "attempt": 1,
+          "bad": [
+            "backend"
+          ]
+        },
+        {
+          "attempt": 2,
+          "bad": [
+            "backend"
+          ]
+        }
+      ],
+      "reason": "Two failures"
+    },
+    "unknown_result_fail_closed": {
+      "pass": true,
+      "crash_exit": 73,
+      "resume_exit": 1,
+      "run_id": "63797ecb-95e2-47c5-997a-0a76cb53e318",
+      "unknown_intent_preserved": true,
+      "backend_result_exists": false
+    },
+    "single_instance": {
+      "pass": true,
+      "exit": 1,
+      "run_id": "43c9f6d3-1040-4c4d-9fbf-ad90227b94d8"
+    }
+  }
+}

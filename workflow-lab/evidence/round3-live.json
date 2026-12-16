@@ -1,0 +1,101 @@
+{
+  "id": "7e44dafa-3799-4ddb-9850-6c9f8e2f3af1",
+  "phase": "LOCAL_PASS",
+  "mode": "live",
+  "tasks": {
+    "frontend": "ALPHA_17",
+    "backend": "BETA_29",
+    "database": "GAMMA_43"
+  },
+  "main_calls": 0,
+  "attempts": {
+    "frontend": 2,
+    "backend": 1,
+    "database": 1
+  },
+  "roles": {
+    "frontend": {
+      "answer": "ALPHA_17",
+      "thread_id": "01a27f00-bb75-7742-ba90-211a14077bbf",
+      "exit": 0,
+      "source": "codex",
+      "begin": 1797427083.9598794,
+      "end": 1797427092.9823372,
+      "events_sha256": "11b8f336ab24a010ed6ab8eff9655d3263dded5e6c0becf24e32291fece8f24f",
+      "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+    },
+    "backend": {
+      "answer": "BETA_29",
+      "thread_id": "01a27f00-5bc7-76a0-bc1e-3d50918f7aff",
+      "exit": 0,
+      "source": "codex",
+      "begin": 1797427059.3843904,
+      "end": 1797427071.1928303,
+      "events_sha256": "ef5d23c162a16e2a79ec7525044e95e7caea5db5ebc9a2c570cc5587231ac30f",
+      "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+    },
+    "database": {
+      "answer": "GAMMA_43",
+      "thread_id": "01a27f00-5bb3-7662-9b4e-f3ac88bd187e",
+      "exit": 0,
+      "source": "codex",
+      "begin": 1797427059.3857782,
+      "end": 1797427072.7455828,
+      "events_sha256": "e9c67faef894ccdfc216acc1df59693d5431855ade7e288161cb43a708e9e052",
+      "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+    }
+  },
+  "failures": [
+    {
+      "attempt": 1,
+      "bad": [
+        "frontend"
+      ]
+    }
+  ],
+  "injected_roles": [
+    "frontend"
+  ],
+  "review_inputs": [
+    {
+      "frontend": "INJECTED_BAD",
+      "backend": "BETA_29",
+      "database": "GAMMA_43"
+    },
+    {
+      "frontend": "ALPHA_17",
+      "backend": "BETA_29",
+      "database": "GAMMA_43"
+    }
+  ],
+  "status": "LOCAL_PILOT_PASS",
+  "overlap_s": 11.8071,
+  "review_1": {
+    "answer": "FAIL: frontend",
+    "thread_id": "01a27f00-8fd9-7162-9696-bb23b9037f68",
+    "exit": 0,
+    "source": "codex",
+    "begin": 1797427072.764544,
+    "end": 1797427083.9541066,
+    "events_sha256": "d43ac58ac42fef4f6c618cb3592e0b71ee7af1bb6bfa8ff8b80813be7ee97ed3",
+    "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+  },
+  "review_2": {
+    "answer": "PASS",
+    "thread_id": "01a27f00-dec6-74a0-83ae-af23b9c6d507",
+    "exit": 0,
+    "source": "codex",
+    "begin": 1797427092.9885294,
+    "end": 1797427102.738108,
+    "events_sha256": "0e8d7e03d2e23c715c8df350f3bf3392f46b57f94de86b883ee3b92627822346",
+    "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+  },
+  "candidates": {
+    "frontend": "ALPHA_17",
+    "backend": "BETA_29",
+    "database": "GAMMA_43"
+  },
+  "artifact_sha256": "c4dab1f3182790c23e78c21efa797048e55d7caee024d64d0b9fb5329308ad35",
+  "run_id": "7e44dafa-3799-4ddb-9850-6c9f8e2f3af1",
+  "scope": "local synthetic pilot; no GitHub/Slack merge, no production, no process crash recovery claim"
+}

@@ -1,0 +1,255 @@
+{
+  "id": "c1716575-ffa0-492a-ae93-d7b46a4dcc98",
+  "phase": "LOCAL_ROLE_CHAIN_PASS",
+  "mode": "fixture",
+  "roles": {
+    "planner": {
+      "value": {
+        "commands": [
+          "python role_chain.py"
+        ],
+        "completion": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "prerequisites": [
+          "offline synthetic data",
+          "isolated workspace"
+        ],
+        "target": "Offline status card"
+      },
+      "record": {
+        "answer": "{\"commands\":[\"python role_chain.py\"],\"completion\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"prerequisites\":[\"offline synthetic data\",\"isolated workspace\"],\"target\":\"Offline status card\"}",
+        "thread_id": "fixture-planner",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428218.862682,
+        "end": 1797428219.1136057
+      },
+      "reused_from": null
+    },
+    "plan-review": {
+      "value": {
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"verdict\":\"PASS\"}",
+        "thread_id": "fixture-plan-review",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.1372836,
+        "end": 1797428219.3885703
+      },
+      "reused_from": null
+    },
+    "ui-ux": {
+      "value": {
+        "heading": "Status",
+        "language_labels": {
+          "en": "Ready",
+          "km": "រួចរាល់",
+          "zh": "就绪"
+        },
+        "language_order": [
+          "km",
+          "en",
+          "zh"
+        ]
+      },
+      "record": {
+        "answer": "{\"heading\":\"Status\",\"language_labels\":{\"en\":\"Ready\",\"km\":\"រួចរាល់\",\"zh\":\"就绪\"},\"language_order\":[\"km\",\"en\",\"zh\"]}",
+        "thread_id": "fixture-ui-ux",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.4233174,
+        "end": 1797428219.673472
+      },
+      "reused_from": null
+    },
+    "backend": {
+      "value": {
+        "id": 1,
+        "status": "READY",
+        "version": 1
+      },
+      "record": {
+        "answer": "{\"id\":1,\"status\":\"READY\",\"version\":1}",
+        "thread_id": "fixture-backend",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.4233174,
+        "end": 1797428219.6738067
+      },
+      "reused_from": null
+    },
+    "database-funds": {
+      "value": {
+        "columns": [
+          "id",
+          "status",
+          "version"
+        ],
+        "primary_key": "id",
+        "table": "status_card"
+      },
+      "record": {
+        "answer": "{\"columns\":[\"id\",\"status\",\"version\"],\"primary_key\":\"id\",\"table\":\"status_card\"}",
+        "thread_id": "fixture-database-funds",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.4243188,
+        "end": 1797428219.6757755
+      },
+      "reused_from": null
+    },
+    "infrastructure": {
+      "value": {
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "network": false,
+        "runtime": "python-stdlib"
+      },
+      "record": {
+        "answer": "{\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"network\":false,\"runtime\":\"python-stdlib\"}",
+        "thread_id": "fixture-infrastructure",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.4243188,
+        "end": 1797428219.6757755
+      },
+      "reused_from": null
+    },
+    "tester": {
+      "value": {
+        "assertions": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "status": "READY"
+      },
+      "record": {
+        "answer": "{\"assertions\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"status\":\"READY\"}",
+        "thread_id": "fixture-tester",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.4243188,
+        "end": 1797428219.6763043
+      },
+      "reused_from": null
+    },
+    "frontend": {
+      "value": {
+        "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Status</title></head><body><main><h1>Status</h1><p lang=\"km\">រួចរាល់</p><p lang=\"en\">Ready</p><p lang=\"zh\">就绪</p></main></body></html>"
+      },
+      "record": {
+        "answer": "{\"html\":\"<!doctype html><html lang=\\\"en\\\"><head><meta charset=\\\"utf-8\\\"><title>Status</title></head><body><main><h1>Status</h1><p lang=\\\"km\\\">រួចរាល់</p><p lang=\\\"en\\\">Ready</p><p lang=\\\"zh\\\">就绪</p></main></body></html>\"}",
+        "thread_id": "fixture-frontend",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.6983943,
+        "end": 1797428219.9492943
+      },
+      "reused_from": null
+    },
+    "integration": {
+      "value": {
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "verdict": "INTEGRATE"
+      },
+      "record": {
+        "answer": "{\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"verdict\":\"INTEGRATE\"}",
+        "thread_id": "fixture-integration",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428219.9847167,
+        "end": 1797428220.2349486
+      },
+      "reused_from": null
+    },
+    "security": {
+      "value": {
+        "checks": [
+          "offline",
+          "no_script",
+          "no_credentials"
+        ],
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"checks\":[\"offline\",\"no_script\",\"no_credentials\"],\"verdict\":\"PASS\"}",
+        "thread_id": "fixture-security",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428220.263665,
+        "end": 1797428220.514085
+      },
+      "reused_from": null
+    },
+    "independent-review": {
+      "value": {
+        "checks": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"checks\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"verdict\":\"PASS\"}",
+        "thread_id": "fixture-independent-review",
+        "source": "fixture",
+        "exit": 0,
+        "begin": 1797428220.5376835,
+        "end": 1797428220.7883468
+      },
+      "reused_from": null
+    }
+  },
+  "main_calls": 0,
+  "overlap_s": 0.2492,
+  "hashes": {
+    "data.json": "1b8fa23b04f369a7a3fcd52d0b004e89b02bc33599729c70a974b7130b650777",
+    "deployment.json": "31d3b912c1aeec2df3cb1c2800003f662658d6dc9b80fccd7c890c7c978f0d26",
+    "index.html": "5dae044509d781f40bdff9284377b587673966db82e9af1278ee5a397a0ba826",
+    "schema.json": "cb69efdd3784c6755d19af8a58caeee121cf943c67efbca754f7b970b8ddf4f2"
+  },
+  "checks": {
+    "artifact_whitelist": true,
+    "offline_html": true,
+    "three_languages": true,
+    "api_contract": true,
+    "sqlite_roundtrip": true
+  },
+  "security_gate": true,
+  "final_gate": true,
+  "status": "LOCAL_ROLE_CHAIN_PASS",
+  "professional_roles": 10,
+  "run_id": "c1716575-ffa0-492a-ae93-d7b46a4dcc98",
+  "scope": "isolated artifact fixture, not business, remote merge or full V1.4",
+  "source_sha256": "5da32c6072c308ade16bc2cd0f25f2ed7ffcb53ae343b9304bdc935c92b00f1a",
+  "check_source_sha256": "136ec80a3b45dd880b7db0cbce87a89cc5bfe36eaf2c2c0b262f50dfdb88714f",
+  "reused_roles": []
+}

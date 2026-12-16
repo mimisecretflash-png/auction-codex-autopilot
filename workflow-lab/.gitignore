@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+negative-state/
+*.log
+*.sqlite*
+*.db
+*.jsonl
+*.tmp
+negative-evidence.json
