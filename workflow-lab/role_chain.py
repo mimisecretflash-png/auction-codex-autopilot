@@ -103,6 +103,11 @@ def role(key,job,payload,want,exact=True):
         recorded,receipt=accepted[key]
         if recorded!=digest:raise RuntimeError("Recorded prompt changed: "+key)
         result,_=validate(work,key,digest,receipt)
+        if reuse is not None and key in reusable:
+            previous,_=validate(reuse/"roles"/key,key,digest,receipt)
+            if result!=previous or previous!=prior["roles"][key]["record"]:
+                raise RuntimeError("Prior role evidence mismatch: "+key)
+            reused_from=reuse.name
     else:
         with closing(ledger()) as conn,conn:
             conn.execute("INSERT INTO role_chain_intents(run_id,role_key,prompt_sha256) VALUES(?,?,?)",(rid,key,digest))

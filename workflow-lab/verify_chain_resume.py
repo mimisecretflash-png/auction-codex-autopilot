@@ -46,6 +46,12 @@ with tempfile.TemporaryDirectory(prefix="v14-recovery-") as td:
   cfg.write_bytes(original)
  missing_directory(rid,p/"roles"/"planner","missing_completed_role_rejected","Role ledger directory mismatch")
  missing_directory(rid,p/"roles","missing_completed_roles_rejected","Missing roles directory")
+ ledger=root/"flow_states.db";held_ledger=root/"held-flow-states.db"
+ ledger.rename(held_ledger)
+ try:
+  ck("missing_independent_ledger_rejected",run(rid,"--resume",reason="Missing independent run ledger")!=0 and not ledger.exists() and hashes(p)==done)
+ finally:
+  if not ledger.exists():held_ledger.rename(ledger)
  f=p/"artifacts"/"index.html";f.write_text("tampered",encoding="utf-8")
  ck("artifact_tamper_fails_closed",run(rid,"--resume")!=0 and hashes(p)==done)
  rid2=str(uuid.uuid4());p2=root/rid2
