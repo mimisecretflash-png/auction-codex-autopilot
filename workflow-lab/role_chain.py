@@ -7,8 +7,11 @@ p=argparse.ArgumentParser()
 p.add_argument("--root",required=True); p.add_argument("--run-id",required=True)
 p.add_argument("--mode",choices=("fixture","live"),required=True); p.add_argument("--codex")
 p.add_argument("--reuse-validated-run", help="Reuse only unchanged upstream role prompts from the previous local live sample")
+p.add_argument("--resume",action="store_true",help="Resume only the same bound run; reuse verified role receipts, never reissue unresolved intents")
+p.add_argument("--fixture-stop",choices=("after-plan-result","after-plan-intent"),help="Fixture-only abrupt exit, for recovery regression")
 a=p.parse_args()
 if a.mode=="live" and not a.codex: p.error("Explicit authenticated Codex executable required")
+if a.fixture_stop and (a.mode!="fixture" or a.resume):p.error("Fixture interruption only on a new fixture")
 root=pathlib.Path(a.root).resolve(); root.mkdir(exist_ok=True,parents=True)
 os.environ["CREWAI_STORAGE_DIR"]=str(root)
 os.environ["OTEL_SDK_DISABLED"]="true";os.environ["CREWAI_DISABLE_TELEMETRY"]="true"
@@ -66,6 +69,7 @@ def role(key,job,payload,want,exact=True):
         if intent.exists():raise RuntimeError("Unresolved operation: "+key)
         with intent.open("x",encoding="utf-8") as f:
             json.dump({"key":key,"mode":a.mode,"prompt_sha256":digest},f);f.flush();os.fsync(f.fileno())
+        if a.fixture_stop=="after-plan-intent" and key=="planner":os._exit(73)
         begin=time.time()
         if a.mode=="fixture":
             time.sleep(.25)
@@ -81,6 +85,7 @@ def role(key,job,payload,want,exact=True):
         with tmp.open("x",encoding="utf-8") as f:
             json.dump(result,f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
         os.replace(tmp,record)
+        if a.fixture_stop=="after-plan-result" and key=="planner":os._exit(73)
     value=json.loads(result["answer"])
     if exact and value!=want:raise ValueError("Role contract failed: "+key)
     return {"value":value,"record":result,"reused_from":reused_from}
@@ -89,7 +94,11 @@ def role(key,job,payload,want,exact=True):
 class Chain(Flow):
     @start()
     def planning(self):
-        if self.state.get("phase"):raise RuntimeError("Existing chain state: no blind replay; inspect evidence")
+        # A bound resume reconstructs state from immutable accepted receipts.
+        # No saved verdict is trusted in place of revalidating its inputs.
+        if self.state.get("phase") and not a.resume:raise RuntimeError("Existing chain state: no blind replay; inspect evidence")
+        for stale in ("status","reason","hashes","checks","security_gate","final_gate","professional_roles"):
+            self.state.pop(stale,None)
         self.state.update({"phase":"PLANNING","mode":a.mode,"roles":{},"main_calls":0})
         self.state["roles"]["planner"]=role("planner","project planner","Produce a five-element card for this exact fixed fixture, using: "+canonical(plan),plan)
         self.state["roles"]["plan-review"]=role("plan-review","independent plan reviewer","Compare frozen card and proposed card. Frozen: "+canonical(plan)+". Proposed: "+canonical(self.state["roles"]["planner"]["value"])+'. If identical return {"verdict":"PASS"}; otherwise {"verdict":"FAIL"}.',{"verdict":"PASS"})
@@ -118,10 +127,20 @@ class Chain(Flow):
         if set(rs["frontend"]["value"])!={"html"} or not isinstance(rs["frontend"]["value"]["html"],str):raise ValueError("Frontend output schema")
         want={"files":names,"verdict":"INTEGRATE"}
         self.state["roles"]["integration"]=role("integration","engineering integration owner","Check the proposed four offline files and return exact manifest if their fixed contracts fit: "+canonical({"data":rs["backend"]["value"],"schema":rs["database-funds"]["value"],"deployment":rs["infrastructure"]["value"],"html":rs["frontend"]["value"]})+". Manifest: "+canonical(want),want)
-        target=run/"artifacts";target.mkdir(exist_ok=False)
-        for filename,key in (("data.json","backend"),("schema.json","database-funds"),("deployment.json","infrastructure")):
-            (target/filename).write_text(canonical(rs[key]["value"]),encoding="utf-8")
-        (target/"index.html").write_text(rs["frontend"]["value"]["html"],encoding="utf-8")
+        target=run/"artifacts"
+        if target.is_symlink():raise RuntimeError("Artifact directory is a symlink")
+        target.mkdir(exist_ok=a.resume)
+        contents={filename:canonical(rs[key]["value"]) for filename,key in (("data.json","backend"),("schema.json","database-funds"),("deployment.json","infrastructure"))}
+        contents["index.html"]=rs["frontend"]["value"]["html"]
+        if any(p.name not in contents or p.is_symlink() or not p.is_file() for p in target.iterdir()):
+            raise RuntimeError("Unexpected artifact entry")
+        for filename,value in contents.items():
+            path=target/filename
+            if path.exists():
+                if not a.resume or path.read_bytes()!=value.encode("utf-8"):raise RuntimeError("Recorded artifact differs: "+filename)
+            else:
+                # Reconstruct a missing deterministic output only from verified receipts.
+                with path.open("xb") as f:f.write(value.encode("utf-8"));f.flush();os.fsync(f.fileno())
         self.state["hashes"],self.state["checks"]=verify_artifacts(target,names,labels,data,schema,deploy)
         self.state["phase"]="TEST_PASS";print("REAL_ARTIFACT_TEST_PASS",flush=True)
     @listen(integrate)
@@ -142,15 +161,39 @@ class Chain(Flow):
         return self.state
 
 with portalocker.Lock(str(root/"pilot.lock"),timeout=0,fail_when_locked=True):
-    if run.exists():raise SystemExit("Run directory already exists; preserve and inspect; do not reissue")
-    run.mkdir()
+    config={"run_id":rid,"mode":a.mode,"source_sha256":sha(__file__),"check_source_sha256":sha(pathlib.Path(__file__).with_name("role_chain_checks.py")),"parser_sha256":sha(pathlib.Path(__file__).with_name("pilot_checks.py")),"codex":a.codex,"reuse":str(reuse) if reuse else None}
+    if run.is_symlink():raise SystemExit("Run is a symlink")
+    cp=run/"config.json"
+    if a.resume:
+        if not cp.is_file() or cp.is_symlink() or json.loads(cp.read_text(encoding="utf-8"))!=config:
+            raise SystemExit("Resume configuration mismatch")
+        # Before ANY model dispatch, check unresolved or tampered receipts.
+        records=run/"roles"
+        if records.is_symlink():raise SystemExit("Role directory is a symlink")
+        expected_keys={"planner","plan-review","ui-ux","backend","database-funds","infrastructure","tester","frontend","integration","security","independent-review"}
+        if records.exists():
+            for work in records.iterdir():
+                if work.name not in expected_keys or work.is_symlink() or not work.is_dir():raise SystemExit("Unexpected role directory")
+                if (work/"intent.json").exists() and not (work/"result.json").is_file():raise SystemExit("Unresolved operation: "+work.name)
+                if not (work/"intent.json").is_file() or not (work/"result.json").is_file():raise SystemExit("Incomplete role receipt: "+work.name)
+                if any(p.is_symlink() for p in work.iterdir()):raise SystemExit("Role evidence symlink")
+                load_result(work,work.name,a.mode)
+    else:
+        if run.exists():raise SystemExit("Run directory already exists; use bound --resume or inspect evidence")
+        run.mkdir()
+        with cp.open("x",encoding="utf-8") as f:json.dump(config,f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
     flow=Chain()
     try:
         flow.kickoff(inputs={"id":rid})
         result=dict(flow.state)
     except Exception as exc:
         result=dict(flow.state);result.update({"status":"BLOCKED","reason":str(exc)})
+    if result.get("status")!="LOCAL_ROLE_CHAIN_PASS":
+        result.setdefault("reason","Missing complete terminal verdict")
+        result["status"]="BLOCKED"
     result.update({"run_id":rid,"scope":"isolated artifact fixture, not business, remote merge or full V1.4","source_sha256":sha(__file__),"check_source_sha256":sha(pathlib.Path(__file__).with_name("role_chain_checks.py")),"reused_roles":sorted(k for k,v in result.get("roles",{}).items() if v.get("reused_from"))})
-    (run/"summary.json").write_text(json.dumps(result,indent=2,ensure_ascii=False),encoding="utf-8")
+    tmp=run/"summary.tmp"
+    with tmp.open("w",encoding="utf-8") as f:json.dump(result,f,indent=2,ensure_ascii=False);f.flush();os.fsync(f.fileno())
+    os.replace(tmp,run/"summary.json")
 print(json.dumps({k:result.get(k) for k in ("status","phase","professional_roles","overlap_s","main_calls","reason","run_id")},ensure_ascii=False),flush=True)
 raise SystemExit(0 if result.get("status")=="LOCAL_ROLE_CHAIN_PASS" else 2)

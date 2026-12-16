@@ -54,4 +54,5 @@ jobs:
           RID=$("$PY" -c 'import uuid; print(uuid.uuid4())')
           "$PY" -u role_chain.py --root "$CREWAI_STORAGE_DIR" --run-id "$RID" --mode fixture </dev/null
           "$PY" -c 'import json,sys; j=json.load(open(sys.argv[1],encoding="utf-8")); assert j["status"]=="LOCAL_ROLE_CHAIN_PASS"; assert j["main_calls"]==0; print("FIXTURE_ROLE_CHAIN_PASS")' "$CREWAI_STORAGE_DIR/$RID/summary.json"
+          "$PY" -u verify_chain_resume.py </dev/null
           echo "Fixture-only workflow regression; no live approvals, production or unattended stability claim."
