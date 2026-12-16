@@ -1,6 +1,6 @@
 # Auction Codex Autopilot｜竞拍平台独立工程
 
-独立私有项目。产品冻结基线为 Penny Auction Lab V1.0-R1；采用 Codex 全权负责技术工作、CrewAI Flows 确定性编排、Dot 辅助监督的候选执行体系。本次只建立方案仓库，未部署调度器、未启动业务、未放行生产。
+独立私有项目。产品冻结基线为 Penny Auction Lab V1.0-R1；采用 Codex 全权负责技术工作、CrewAI Flows 确定性编排、Dot 辅助监督的 V1.4 执行体系：1 个按需主控 + 10 个专业角色，常态 3–5 个模型会话、建议全局最多 7 个（待实测）。规划师拆卡，执行负责人集成及唯一远端写入，正常流程不调用主控。本次只建立方案仓库，未部署调度器、未启动业务、未放行生产。
 
 ## 唯一阅读入口
 
@@ -9,7 +9,7 @@
 | [产品方案入口](docs/product/PLAN-V1.0-R1.md) | 原始 R1 总纲索引，20章全文、原始 Word、HTML UI |
 | [三语 S01 UI 定稿](docs/product/R1-UI-S01.html) | 已归档的完整前后台页面原型；原始 UI 仍保留 |
 | [需求追踪](docs/product/REQUIREMENTS.md) / [验收标准](docs/product/ACCEPTANCE.md) | PA-R01～13、AC01～18 的原有要求 |
-| [WORKFLOW.md](WORKFLOW.md) | 唯一新工作流规范；角色、并发、门禁、恢复、风控及正式交接 |
+| [WORKFLOW.md](WORKFLOW.md) | 唯一工作流 V1.4；四层闭环、角色、并发、门禁、恢复、风控及正式交接 |
 | [任务卡模板](docs/TASK-CARD.md) | 五要素、基线、责任及证据 |
 | [工作流验收](docs/WORKFLOW-ACCEPTANCE.md) | 工作流自身的可验证放行条件 |
 | [来源与状态](docs/SOURCE-STATUS.md) / [原件清单](docs/SOURCE-MANIFEST.tsv) | 迁移范围、源 SHA、校验值、历史状态隔离 |
