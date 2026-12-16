@@ -1,0 +1,14 @@
+{
+    "reviewed_head":  "155f9ec2f94fa6a2ea4af253bb8fa24c1418632f",
+    "thread_ids":  [
+                       "01a27f02-e718-75d0-a989-80a621a8ecda"
+                   ],
+    "exit":  0,
+    "completed":  true,
+    "verdict":  "CHANGES_REQUESTED",
+    "raw_sha256":  "b7f6516a73285a5e2dc1c688275b9b3830e75e61869e6e9bce33dfded7f42111",
+    "findings":  [
+                     "All three original repair findings confirmed by reviewer; one new concrete regression in documented resume arguments"
+                 ],
+    "repair":  "Clarify same root, mode, UUID and original injection roles; verify clean, multi-role and wrong-policy resumption on copies without model calls."
+}

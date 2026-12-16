@@ -1,0 +1,2 @@
+crewai==1.15.51
+portalocker==2.7.0

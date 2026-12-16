@@ -1,0 +1,58 @@
+name: V1.4 workflow gate
+on:
+  pull_request:
+    branches: [main, dev]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: workflow-gate-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  workflow-gate:
+    name: workflow-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      OTEL_SDK_DISABLED: "true"
+      CREWAI_DISABLE_TELEMETRY: "true"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Verify exact public PR HEAD
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == "mimisecretflash-png/auction-codex-autopilot" ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          git init -q "$RUNNER_TEMP/source"
+          cd "$RUNNER_TEMP/source"
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
+          git checkout --detach -q FETCH_HEAD
+          echo "Verified PR HEAD: $(git rev-parse HEAD)"
+      - name: Install isolated pinned workflow dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m venv "$RUNNER_TEMP/workflow-venv"
+          "$RUNNER_TEMP/workflow-venv/bin/python" -m pip install --disable-pip-version-check -r "$RUNNER_TEMP/source/workflow-lab/requirements.txt"
+      - name: Run existing deterministic gate regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/source/workflow-lab"
+          PY="$RUNNER_TEMP/workflow-venv/bin/python"
+          "$PY" -m compileall -q .
+          export CREWAI_STORAGE_DIR="$RUNNER_TEMP/fault-state"
+          mkdir -p "$CREWAI_STORAGE_DIR"
+          "$PY" -u verify_faults.py "$PWD" </dev/null
+          export CREWAI_STORAGE_DIR="$RUNNER_TEMP/role-state"
+          mkdir -p "$CREWAI_STORAGE_DIR"
+          RID=$("$PY" -c 'import uuid; print(uuid.uuid4())')
+          "$PY" -u role_chain.py --root "$CREWAI_STORAGE_DIR" --run-id "$RID" --mode fixture </dev/null
+          "$PY" -c 'import json,sys; j=json.load(open(sys.argv[1],encoding="utf-8")); assert j["status"]=="LOCAL_ROLE_CHAIN_PASS"; assert j["main_calls"]==0; print("FIXTURE_ROLE_CHAIN_PASS")' "$CREWAI_STORAGE_DIR/$RID/summary.json"
+          "$PY" -u verify_chain_resume.py </dev/null
+          echo "Fixture-only workflow regression; no live approvals, production or unattended stability claim."

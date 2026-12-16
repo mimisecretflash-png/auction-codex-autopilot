@@ -1,0 +1,81 @@
+{
+  "id": "5581b20e-0493-4c60-8f42-28dd5c2bd2a2",
+  "phase": "LOCAL_PASS",
+  "mode": "live",
+  "tasks": {
+    "frontend": "ALPHA_17",
+    "backend": "BETA_29",
+    "database": "GAMMA_43"
+  },
+  "main_calls": 0,
+  "attempts": {
+    "frontend": 1,
+    "backend": 2,
+    "database": 1
+  },
+  "roles": {
+    "frontend": {
+      "answer": "ALPHA_17",
+      "thread_id": "01a27ec3-4406-77b1-8488-085951b406c0",
+      "exit": 0,
+      "source": "codex",
+      "begin": 1797423055.6333318,
+      "end": 1797423064.6090221
+    },
+    "backend": {
+      "answer": "BETA_29",
+      "thread_id": "01a27ec4-2f6d-7ec0-b879-86ff30e93bc4",
+      "exit": 0,
+      "source": "codex",
+      "begin": 1797423115.9686086,
+      "end": 1797423124.641897
+    },
+    "database": {
+      "answer": "GAMMA_43",
+      "thread_id": "01a27ec3-43f8-7f92-b8bf-dcdd19d26b01",
+      "exit": 0,
+      "source": "codex",
+      "begin": 1797423055.634695,
+      "end": 1797423065.25029
+    }
+  },
+  "failures": [
+    {
+      "attempt": 1,
+      "bad": [
+        "backend"
+      ]
+    }
+  ],
+  "status": "LOCAL_PILOT_PASS",
+  "overlap_s": 8.9743,
+  "review_1": {
+    "answer": "FAIL: backend",
+    "thread_id": "01a27ec3-6a87-7a90-973c-c99964bc9ff4",
+    "exit": 0,
+    "source": "codex",
+    "begin": 1797423065.5456662,
+    "end": 1797423076.2698865
+  },
+  "reason": "Reviewer verdict mismatch",
+  "recovery": {
+    "previous": "BLOCKED",
+    "reason": "format-only correction; reuse all existing responses"
+  },
+  "review_2": {
+    "answer": "PASS",
+    "thread_id": "01a27ec4-5186-74d3-984e-e1981cb71568",
+    "exit": 0,
+    "source": "codex",
+    "begin": 1797423124.6700494,
+    "end": 1797423132.808642
+  },
+  "candidates": {
+    "frontend": "ALPHA_17",
+    "backend": "BETA_29",
+    "database": "GAMMA_43"
+  },
+  "artifact_sha256": "c4dab1f3182790c23e78c21efa797048e55d7caee024d64d0b9fb5329308ad35",
+  "run_id": "5581b20e-0493-4c60-8f42-28dd5c2bd2a2",
+  "scope": "local synthetic pilot; no GitHub/Slack merge, no production, no process crash recovery claim"
+}

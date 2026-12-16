@@ -1,0 +1,16 @@
+{
+    "reviewed_head":  "90c358bad2f525e82da4e741842528680884d2b6",
+    "thread_ids":  [
+                       "01a27f0f-1697-7e20-ab37-da2e10c7cc57"
+                   ],
+    "exit":  0,
+    "completed":  true,
+    "verdict":  "CHANGES_REQUESTED",
+    "raw_sha256":  "b089f31545463b2fac872ed3bb9413c49a3866318e630fed2c6dcb732852c835",
+    "findings":  [
+                     "Bind each named assertion to actual evaluation",
+                     "Reject missing/duplicate doctype, duplicate attributes, nested language paragraphs",
+                     "Explicitly gate security and final reviewer verdicts"
+                 ],
+    "scope":  "Synthetic offline fixed-contract role-chain acceptance only"
+}

@@ -1,0 +1,16 @@
+{
+    "reviewed_head":  "a2889d47649fb725f56811d4fc5a70f7d079b6a3",
+    "thread_ids":  [
+                       "01a27ef9-b279-7ac0-924a-c26729b4efd9"
+                   ],
+    "exit":  0,
+    "completed":  true,
+    "verdict":  "CHANGES_REQUESTED",
+    "raw_sha256":  "715ba274e976650f85663500496578e642f516aa8a25ae5288bf1fa65f17f5ae",
+    "findings":  [
+                     "Generalize completion history beyond fixed backend repair",
+                     "Require both raw evidence hashes",
+                     "Assert second injected candidate values and actual review inputs"
+                 ],
+    "owner_authorization":  "One-time release of second-review stop, limited to these three defects; fresh independent review required."
+}

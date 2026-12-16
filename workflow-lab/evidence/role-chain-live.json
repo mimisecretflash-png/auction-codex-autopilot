@@ -1,0 +1,262 @@
+{
+  "id": "d17a6721-3d34-4a99-ad60-45ac782e6ad8",
+  "phase": "LOCAL_ROLE_CHAIN_PASS",
+  "mode": "live",
+  "roles": {
+    "planner": {
+      "value": {
+        "commands": [
+          "python role_chain.py"
+        ],
+        "completion": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "prerequisites": [
+          "offline synthetic data",
+          "isolated workspace"
+        ],
+        "target": "Offline status card"
+      },
+      "record": {
+        "answer": "{\"commands\":[\"python role_chain.py\"],\"completion\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"prerequisites\":[\"offline synthetic data\",\"isolated workspace\"],\"target\":\"Offline status card\"}",
+        "thread_id": "01a27f09-4843-7ad2-9041-dcc359fcb893",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427644.3021805,
+        "end": 1797427654.8587637,
+        "events_sha256": "f2595aaa08d98f2f1c6281c8c74708173ec7efa3213b4a0994d28256d8f207e6",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "plan-review": {
+      "value": {
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"verdict\":\"PASS\"}",
+        "thread_id": "01a27f09-71a2-7230-a168-4e4635eaf7ef",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427654.8657637,
+        "end": 1797427662.7771053,
+        "events_sha256": "f17305a2ea00b809ca67a3f972ebabb48b68a44c10845bcd175482b7470d32b3",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "ui-ux": {
+      "value": {
+        "heading": "Status",
+        "language_labels": {
+          "en": "Ready",
+          "km": "រួចរាល់",
+          "zh": "就绪"
+        },
+        "language_order": [
+          "km",
+          "en",
+          "zh"
+        ]
+      },
+      "record": {
+        "answer": "{\"heading\":\"Status\",\"language_labels\":{\"en\":\"Ready\",\"km\":\"រួចរាល់\",\"zh\":\"就绪\"},\"language_order\":[\"km\",\"en\",\"zh\"]}",
+        "thread_id": "01a27f09-90fc-7d52-b6dc-17990e233142",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.7937398,
+        "end": 1797427675.1778893,
+        "events_sha256": "e4e614ecec8e6db38ee911acdf7ca7d2612e5499467434b4a423317c2986bfb8",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "backend": {
+      "value": {
+        "id": 1,
+        "status": "READY",
+        "version": 1
+      },
+      "record": {
+        "answer": "{\"id\":1,\"status\":\"READY\",\"version\":1}",
+        "thread_id": "01a27f09-90fc-7de1-9228-be9333c3c48d",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.7937398,
+        "end": 1797427674.9652033,
+        "events_sha256": "6c6eed2746d356ffc21dc5035462505d172a4c7173fefba0a84fe88d0ee22165",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "database-funds": {
+      "value": {
+        "columns": [
+          "id",
+          "status",
+          "version"
+        ],
+        "primary_key": "id",
+        "table": "status_card"
+      },
+      "record": {
+        "answer": "{\"columns\":[\"id\",\"status\",\"version\"],\"primary_key\":\"id\",\"table\":\"status_card\"}",
+        "thread_id": "01a27f09-90fc-7e30-93ef-f2f3cd09ab6d",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.794949,
+        "end": 1797427674.2127385,
+        "events_sha256": "5218ed73094792550b0d1ead720dbe93168339a8f648f9d8a78f5aca4b13760f",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "infrastructure": {
+      "value": {
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "network": false,
+        "runtime": "python-stdlib"
+      },
+      "record": {
+        "answer": "{\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"network\":false,\"runtime\":\"python-stdlib\"}",
+        "thread_id": "01a27f09-90fc-7a72-8224-fbec485dda4a",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.8144226,
+        "end": 1797427675.1620138,
+        "events_sha256": "f234e4e87dd062e1aab93cee4ae5c069488252975e63286fa2d40d1fcad04dde",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "tester": {
+      "value": {
+        "assertions": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "status": "READY"
+      },
+      "record": {
+        "answer": "{\"assertions\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"status\":\"READY\"}",
+        "thread_id": "01a27f09-90da-7e62-b140-377c3eb643ef",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.794949,
+        "end": 1797427674.2127385,
+        "events_sha256": "be4c97a56ac45769b4f270250222dd30606255f0a997f1fe7e85de1d65d85bf5",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "frontend": {
+      "value": {
+        "html": "<html><head><meta charset=\"utf-8\"><title>Status</title></head><body><main><h1>Status</h1><p lang=\"en\">Ready</p><p lang=\"km\">រួចរាល់</p><p lang=\"zh\">就绪</p></main></body></html>"
+      },
+      "record": {
+        "answer": "{\"html\":\"<html><head><meta charset=\\\"utf-8\\\"><title>Status</title></head><body><main><h1>Status</h1><p lang=\\\"en\\\">Ready</p><p lang=\\\"km\\\">រួចរាល់</p><p lang=\\\"zh\\\">就绪</p></main></body></html>\"}",
+        "thread_id": "01a27f09-c0fb-72b1-a298-3a5238c8662d",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427675.185669,
+        "end": 1797427684.4344301,
+        "events_sha256": "b0a4617ecfcd979037a1ab2c45dc364147606df585695091718786a5dde10a72",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "integration": {
+      "value": {
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "verdict": "INTEGRATE"
+      },
+      "record": {
+        "answer": "{\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"verdict\":\"INTEGRATE\"}",
+        "thread_id": "01a27f09-e524-7f52-9265-6913cd1e7571",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427684.4526765,
+        "end": 1797427692.861465,
+        "events_sha256": "db7c16e515f057a620bd2ae4ac644d40d5acdc51c1db75f7ca47b6cdd90bd9cd",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "security": {
+      "value": {
+        "checks": [
+          "offline",
+          "no_script",
+          "no_credentials"
+        ],
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"checks\":[\"offline\",\"no_script\",\"no_credentials\"],\"verdict\":\"PASS\"}",
+        "thread_id": "01a27f0a-0623-7180-a9e1-75f624f14320",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427692.892068,
+        "end": 1797427701.8100684,
+        "events_sha256": "4c1c174b15549bac4add8d1c0a3226651eff7ba6aa75c9c0062d61af9d0be21f",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    },
+    "independent-review": {
+      "value": {
+        "checks": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"checks\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"verdict\":\"PASS\"}",
+        "thread_id": "01a27f0a-291a-7ef0-b84e-ffdacb586b46",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427701.833343,
+        "end": 1797427710.6231933,
+        "events_sha256": "b4a16c36d4e60d769dacaae2cef300cdb008da3fa27ab8325d166718e0e73928",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      }
+    }
+  },
+  "main_calls": 0,
+  "overlap_s": 11.3983,
+  "hashes": {
+    "data.json": "1b8fa23b04f369a7a3fcd52d0b004e89b02bc33599729c70a974b7130b650777",
+    "deployment.json": "31d3b912c1aeec2df3cb1c2800003f662658d6dc9b80fccd7c890c7c978f0d26",
+    "index.html": "eabebd324711103526d6cfe67b65876c7c155091ab8da5d9181072344441b513",
+    "schema.json": "cb69efdd3784c6755d19af8a58caeee121cf943c67efbca754f7b970b8ddf4f2"
+  },
+  "checks": {
+    "artifact_whitelist": true,
+    "offline_html": true,
+    "three_languages": true,
+    "api_contract": true,
+    "sqlite_roundtrip": true
+  },
+  "status": "LOCAL_ROLE_CHAIN_PASS",
+  "professional_roles": 10,
+  "run_id": "d17a6721-3d34-4a99-ad60-45ac782e6ad8",
+  "scope": "isolated artifact fixture, not business, remote merge or full V1.4",
+  "source_sha256": "08bbdda3b1d4f7ede15f2066fc8bf9341ccb0c76a4cd0965dc391ffc3aa3c8a2"
+}
