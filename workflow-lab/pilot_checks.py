@@ -62,42 +62,71 @@ def load_result(work, key, mode):
         if parse_events(path,result["exit"])!=(result["answer"],result["thread_id"]):
             raise ValueError("Raw event/result mismatch: "+key)
         for field,file in (("events_sha256",path),("stderr_sha256",work/"stderr.log")):
-            if field in result and result[field]!=sha(file):
+            if not isinstance(result.get(field),str) or result[field]!=sha(file):
                 raise ValueError("Evidence hash mismatch: "+key)
     elif result["thread_id"]!="fixture-"+key:
         raise ValueError("Fixture thread mismatch")
     return result
+
+def review_bad(candidates, expected):
+    if set(candidates)!=set(expected):
+        raise ValueError("Candidate role set mismatch")
+    return sorted(k for k in expected if candidates[k]!=expected[k])
 
 def validate_completed(state, run_dir, mode, expected, canonical_verdict):
     if state.get("phase")!="LOCAL_PASS" or state.get("status")!="LOCAL_PILOT_PASS":
         raise ValueError("Invalid completed status")
     if state.get("mode")!=mode or state.get("tasks")!=expected or state.get("candidates")!=expected:
         raise ValueError("Completed candidate mismatch")
-    if state.get("main_calls")!=0 or state.get("attempts")!={k:(2 if k=="backend" else 1) for k in expected}:
-        raise ValueError("Unexpected role attempts")
-    if state.get("failures")!=[{"attempt":1,"bad":["backend"]}]:
-        raise ValueError("Invalid recorded failure history")
-    all_threads=[]
-    first={}
+    if state.get("main_calls")!=0 or state.get("reason"):
+        raise ValueError("Invalid completed state")
+    injected=state.get("injected_roles")
+    if not isinstance(injected,list) or injected!=sorted(set(injected)) or not set(injected)<=set(expected):
+        raise ValueError("Invalid injection record")
+    if set(state.get("roles",{}))!=set(expected):
+        raise ValueError("Invalid role evidence set")
+    run_dir=Path(run_dir)
+    first={k:load_result(run_dir/(k+"-1"),k+"-1",mode) for k in expected}
+    first_candidates={k:v["answer"] for k,v in first.items()}
+    for k in injected:
+        first_candidates[k]="INJECTED_BAD"
+    bad=review_bad(first_candidates,expected)
+    history=[{"attempt":1,"bad":bad}] if bad else []
+    attempts={k:2 if k in bad else 1 for k in expected}
+    if state.get("attempts")!=attempts or state.get("failures")!=history:
+        raise ValueError("Invalid recorded attempt or failure history")
+    all_threads=[r["thread_id"] for r in first.values()]
+    final={}
+    expected_records={k+"-1" for k in expected}
     for k in expected:
-        initial=load_result(Path(run_dir)/(k+"-1"),k+"-1",mode)
-        first[k]=initial
-        all_threads.append(initial["thread_id"])
-        attempt=state["attempts"][k]
-        final=initial if attempt==1 else load_result(Path(run_dir)/(k+"-2"),k+"-2",mode)
-        if final!=state["roles"][k] or final["answer"]!=expected[k]:
+        if k in bad:
+            key=k+"-2"
+            final[k]=load_result(run_dir/key,key,mode)
+            expected_records.add(key)
+            all_threads.append(final[k]["thread_id"])
+        else:
+            final[k]=first[k]
+        if final[k]!=state["roles"][k] or final[k]["answer"]!=expected[k]:
             raise ValueError("Recorded role mismatch: "+k)
-        if attempt==2:
-            all_threads.append(final["thread_id"])
     overlap=min(x["end"] for x in first.values())-max(x["begin"] for x in first.values())
     if overlap<=0 or abs(round(overlap,4)-state.get("overlap_s",0))>0.0001:
         raise ValueError("Invalid concurrency evidence")
-    for n,want in ((1,"FAIL:backend"),(2,"PASS")):
+    reviews=[(first_candidates,"FAIL:"+",".join(bad) if bad else "PASS")]
+    if bad:
+        reviews.append((expected,"PASS"))
+    if state.get("review_inputs")!=[dict(x[0]) for x in reviews]:
+        raise ValueError("Review input mismatch")
+    for n,(_,want) in enumerate(reviews,1):
         key=f"independent-review-{n}"
-        report=load_result(Path(run_dir)/key,key,mode)
-        if report!=state[f"review_{n}"] or canonical_verdict(report["answer"])!=want:
+        report=load_result(run_dir/key,key,mode)
+        if report!=state.get(f"review_{n}") or canonical_verdict(report["answer"])!=want:
             raise ValueError("Invalid recorded review")
         all_threads.append(report["thread_id"])
+        expected_records.add(key)
+    if set(k for k in state if k.startswith("review_") and k[7:].isdigit())!={f"review_{n}" for n in range(1,len(reviews)+1)}:
+        raise ValueError("Unexpected review record")
+    if {p.parent.name for p in run_dir.glob("*/result.json")}!=expected_records:
+        raise ValueError("Unexpected operation record")
     if len(set(all_threads))!=len(all_threads):
         raise ValueError("Thread reuse")
     artifact=hashlib.sha256(json.dumps(expected,sort_keys=True).encode()).hexdigest()

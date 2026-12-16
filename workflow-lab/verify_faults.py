@@ -19,7 +19,9 @@ sid=str(uuid.uuid4())
 rc,log=run("second-failure",sid,"second-failure")
 summary=root/sid/"summary.json"
 j=json.loads(summary.read_text()) if summary.exists() else {}
-record("two_failures",rc==2 and j.get("status")=="BLOCKED" and j.get("reason")=="Two failures" and len(j.get("failures",[]))==2 and not j.get("artifact_sha256"),exit=rc,run_id=sid,status=j.get("status"),failures=j.get("failures"),reason=j.get("reason"))
+injected=j.get("fixture_injected_candidates")
+review_inputs=j.get("review_inputs",[])
+record("two_failures",rc==2 and j.get("status")=="BLOCKED" and j.get("reason")=="Two failures" and j.get("failures")==[{"attempt":1,"bad":["backend"]},{"attempt":2,"bad":["backend"]}] and not j.get("artifact_sha256") and injected=={"frontend":"ALPHA_17","backend":"INJECTED_SECOND_BAD","database":"GAMMA_43"} and len(review_inputs)==2 and review_inputs[1]==injected and j.get("roles",{}).get("backend",{}).get("answer")=="BETA_29" and j.get("review_2",{}).get("answer")=="FAIL:backend",exit=rc,run_id=sid,status=j.get("status"),failures=j.get("failures"),reason=j.get("reason"),fixture_injected_candidates=injected,review_inputs=review_inputs)
 cid=str(uuid.uuid4())
 rc,log=run("crash-after-intent",cid,"crash-after-intent")
 r=root/cid/"backend-1"

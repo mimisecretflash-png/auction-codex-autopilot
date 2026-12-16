@@ -21,7 +21,7 @@ parser.add_argument("--root", required=True)
 parser.add_argument("--mode", choices=("fixture", "live"), required=True)
 parser.add_argument("--codex")
 parser.add_argument("--run-id", required=True)
-parser.add_argument("--resume-format-fix", action="store_true")
+parser.add_argument("--inject-roles", default="backend", help="Synthetic fault roles, comma-separated; use none for clean run")
 parser.add_argument("--fault", choices=("none","second-failure","crash-after-intent"), default="none")
 args = parser.parse_args()
 if args.mode == "live" and args.fault != "none":
@@ -34,6 +34,9 @@ run_dir = root / run_id
 run_dir.mkdir(exist_ok=True)
 database = SQLiteFlowPersistence(str(root / "flow_states.db"))
 expected = {"frontend": "ALPHA_17", "backend": "BETA_29", "database": "GAMMA_43"}
+injected_roles=[] if args.inject_roles=="none" else sorted(args.inject_roles.split(","))
+if len(injected_roles)!=len(set(injected_roles)) or not set(injected_roles)<=set(expected):
+    parser.error("Invalid synthetic injection roles")
 
 def canonical_verdict(raw):
     if raw.strip() == "PASS":
@@ -108,21 +111,14 @@ class PilotFlow(Flow):
         if self.state.get("phase"):
             if self.state.get("mode") != args.mode:
                 raise RuntimeError("Run ID mode mismatch")
-            if args.resume_format_fix:
-                if (self.state.get("phase") != "BLOCKED"
-                    or self.state.get("reason") != "Reviewer verdict mismatch"
-                    or canonical_verdict(self.state.get("review_1",{}).get("answer","")) != "FAIL:backend"
-                    or {k:v["answer"] for k,v in self.state.get("roles",{}).items()} != expected):
-                    raise RuntimeError("Format-only recovery precondition failed")
-                self.state["recovery"] = {"previous":"BLOCKED","previous_reason":self.state.pop("reason"),
-                                          "reason":"format-only correction; reuse all existing responses"}
-                self.state.update({"phase":"CANDIDATES","status":"IN_PROGRESS"})
-                print("RECOVER_FORMAT_ONLY",flush=True)
-            elif self.state["phase"] not in {"PLANNED","CANDIDATES","REVIEW_PASS","LOCAL_PASS","BLOCKED"}:
+            if self.state.get("injected_roles")!=injected_roles:
+                raise RuntimeError("Legacy evidence or injection policy mismatch; preserve old run, use new run ID")
+            if self.state["phase"] not in {"PLANNED","CANDIDATES","REVIEW_PASS","LOCAL_PASS","BLOCKED"}:
                 raise RuntimeError("Unknown persisted phase")
             return
         self.state.update({"phase":"PLANNED", "mode":args.mode, "tasks":expected,
                            "main_calls":0, "attempts":{}, "roles":{}, "failures":[],
+                           "injected_roles":injected_roles,"review_inputs":[],
                            "status":"IN_PROGRESS"})
         print("PLAN_READY", flush=True)
 
@@ -152,8 +148,11 @@ class PilotFlow(Flow):
             return
         candidates = {k:v["answer"] for k,v in self.state["roles"].items()}
         # Intentional test-only corruption, to exercise failure/retry without weakening the assertion.
-        candidates["backend"] = "INJECTED_BAD"
+        for role in injected_roles:
+            candidates[role] = "INJECTED_BAD"
+        self.state["review_inputs"]=[]
         for review_no in (1,2):
+            self.state["review_inputs"].append(dict(candidates))
             bad = sorted(k for k,v in expected.items() if candidates.get(k)!=v)
             correct_verdict = "PASS" if not bad else "FAIL:"+",".join(bad)
             prompt = ("Independently compare actual fixture values with required values. Required: "
@@ -185,7 +184,8 @@ class PilotFlow(Flow):
                 self.state["attempts"][role]=2
                 candidates[role]=r["answer"]
             if args.mode == "fixture" and args.fault == "second-failure":
-                candidates[role]="INJECTED_SECOND_BAD"
+                for role in bad:
+                    candidates[role]="INJECTED_SECOND_BAD"
                 self.state["fixture_injected_candidates"]=dict(candidates)
             print("TARGETED_REPAIR", flush=True)
 
