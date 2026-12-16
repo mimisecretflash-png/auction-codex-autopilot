@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "elapsed_s": 10.25,
+  "thread_ids": [
+    "01a27ec1-be79-7da3-9f28-1de739924970"
+  ],
+  "turn_completed": true,
+  "marker_match": true,
+  "event_types": [
+    "item.completed",
+    "thread.started",
+    "turn.completed",
+    "turn.started"
+  ],
+  "pass": true
+}

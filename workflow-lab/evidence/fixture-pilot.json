@@ -1,0 +1,76 @@
+{
+  "id": "f4c49c71-b50d-41a8-b682-270bb7845cb8",
+  "phase": "LOCAL_PASS",
+  "mode": "fixture",
+  "tasks": {
+    "frontend": "ALPHA_17",
+    "backend": "BETA_29",
+    "database": "GAMMA_43"
+  },
+  "main_calls": 0,
+  "attempts": {
+    "frontend": 1,
+    "backend": 2,
+    "database": 1
+  },
+  "roles": {
+    "frontend": {
+      "answer": "ALPHA_17",
+      "thread_id": "fixture-frontend-1",
+      "exit": 0,
+      "source": "fixture",
+      "begin": 1797423015.8103147,
+      "end": 1797423016.1648421
+    },
+    "backend": {
+      "answer": "BETA_29",
+      "thread_id": "fixture-backend-2",
+      "exit": 0,
+      "source": "fixture",
+      "begin": 1797423016.5480638,
+      "end": 1797423016.8985057
+    },
+    "database": {
+      "answer": "GAMMA_43",
+      "thread_id": "fixture-database-1",
+      "exit": 0,
+      "source": "fixture",
+      "begin": 1797423015.8103147,
+      "end": 1797423016.1665864
+    }
+  },
+  "failures": [
+    {
+      "attempt": 1,
+      "bad": [
+        "backend"
+      ]
+    }
+  ],
+  "status": "LOCAL_PILOT_PASS",
+  "overlap_s": 0.3545,
+  "review_1": {
+    "answer": "FAIL:backend",
+    "thread_id": "fixture-independent-review-1",
+    "exit": 0,
+    "source": "fixture",
+    "begin": 1797423016.196035,
+    "end": 1797423016.5465465
+  },
+  "review_2": {
+    "answer": "PASS",
+    "thread_id": "fixture-independent-review-2",
+    "exit": 0,
+    "source": "fixture",
+    "begin": 1797423016.8990116,
+    "end": 1797423017.2500618
+  },
+  "candidates": {
+    "frontend": "ALPHA_17",
+    "backend": "BETA_29",
+    "database": "GAMMA_43"
+  },
+  "artifact_sha256": "c4dab1f3182790c23e78c21efa797048e55d7caee024d64d0b9fb5329308ad35",
+  "run_id": "f4c49c71-b50d-41a8-b682-270bb7845cb8",
+  "scope": "local synthetic pilot; no GitHub/Slack merge, no production, no process crash recovery claim"
+}
