@@ -1,0 +1,111 @@
+{
+  "scope": "isolated role-chain repair; seven unchanged upstream actual responses reused, four fresh downstream Codex calls; no production or remote writes",
+  "base": "90c358bad2f525e82da4e741842528680884d2b6",
+  "source_sha256": {
+    "role_chain.py": "5da32c6072c308ade16bc2cd0f25f2ed7ffcb53ae343b9304bdc935c92b00f1a",
+    "role_chain_checks.py": "136ec80a3b45dd880b7db0cbce87a89cc5bfe36eaf2c2c0b262f50dfdb88714f",
+    "verify_role_chain_repair.py": "0b7c94fea900e222d5e5daff7792d866e1426fc57d067139763afb72c7a5dfb8",
+    "pilot_checks.py": "934a4219fec1283f569461466c2f2c6712aa01015abee85af66f6d9e1a227a41"
+  },
+  "utc": "2026-12-16T13:37:44.678784+00:00",
+  "checks": {
+    "separate_actual_assertions": {
+      "pass": true,
+      "checks": {
+        "artifact_whitelist": true,
+        "offline_html": true,
+        "three_languages": true,
+        "api_contract": true,
+        "sqlite_roundtrip": true
+      },
+      "hashes": {
+        "data.json": "1b8fa23b04f369a7a3fcd52d0b004e89b02bc33599729c70a974b7130b650777",
+        "deployment.json": "31d3b912c1aeec2df3cb1c2800003f662658d6dc9b80fccd7c890c7c978f0d26",
+        "index.html": "5dae044509d781f40bdff9284377b587673966db82e9af1278ee5a397a0ba826",
+        "schema.json": "cb69efdd3784c6755d19af8a58caeee121cf943c67efbca754f7b970b8ddf4f2"
+      }
+    },
+    "old_missing_doctype_rejected": {
+      "pass": true,
+      "reason": "offline_html: Invalid document root or missing doctype"
+    },
+    "duplicate_doctype": {
+      "pass": true,
+      "reason": "offline_html: Invalid or repeated doctype"
+    },
+    "duplicate_attribute": {
+      "pass": true,
+      "reason": "offline_html: Duplicate attribute"
+    },
+    "nested_paragraph": {
+      "pass": true,
+      "reason": "offline_html: Nested element in language paragraph"
+    },
+    "script_rejected": {
+      "pass": true,
+      "reason": "offline_html: Unsafe HTML"
+    },
+    "wrong_language": {
+      "pass": true,
+      "reason": "three_languages failed"
+    },
+    "extra_file": {
+      "pass": true,
+      "reason": "artifact_whitelist failed"
+    },
+    "bad_api_contract": {
+      "pass": true,
+      "reason": "api_contract: api_contract failed"
+    },
+    "security_fail_blocks": {
+      "pass": true,
+      "reason": "security verdict rejected"
+    },
+    "independent-review_fail_blocks": {
+      "pass": true,
+      "reason": "independent-review verdict rejected"
+    },
+    "fixture_chain": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "c1716575-ffa0-492a-ae93-d7b46a4dcc98",
+      "summary_sha256": "2b4dcfd55774057717c187edd3e2f43e88aee59c5251db9b6a773da2bb5f15b5",
+      "log_sha256": "95b04c2741260509cc42eef23d8207ace1738dc49f84dbbcbe2b7dab748cb45d",
+      "role_count": 10,
+      "reused_roles": [],
+      "checks": {
+        "artifact_whitelist": true,
+        "offline_html": true,
+        "three_languages": true,
+        "api_contract": true,
+        "sqlite_roundtrip": true
+      },
+      "reason": null
+    },
+    "live_chain": {
+      "pass": true,
+      "exit": 0,
+      "run_id": "76725c83-292c-4910-8a78-f2bd00404f9a",
+      "summary_sha256": "eb45a3ff58bca94c7258d52243db52ba0ef5c2268d17718a37d9ada7387e179a",
+      "log_sha256": "ab775660a9eb8c0ce7492e5fa57776ac746f37637ac205e865d1eefce20e46ed",
+      "role_count": 10,
+      "reused_roles": [
+        "backend",
+        "database-funds",
+        "infrastructure",
+        "plan-review",
+        "planner",
+        "tester",
+        "ui-ux"
+      ],
+      "checks": {
+        "artifact_whitelist": true,
+        "offline_html": true,
+        "three_languages": true,
+        "api_contract": true,
+        "sqlite_roundtrip": true
+      },
+      "reason": null
+    }
+  }
+}

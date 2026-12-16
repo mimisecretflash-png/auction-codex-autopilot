@@ -1,0 +1,285 @@
+{
+  "id": "76725c83-292c-4910-8a78-f2bd00404f9a",
+  "phase": "LOCAL_ROLE_CHAIN_PASS",
+  "mode": "live",
+  "roles": {
+    "planner": {
+      "value": {
+        "commands": [
+          "python role_chain.py"
+        ],
+        "completion": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "prerequisites": [
+          "offline synthetic data",
+          "isolated workspace"
+        ],
+        "target": "Offline status card"
+      },
+      "record": {
+        "answer": "{\"commands\":[\"python role_chain.py\"],\"completion\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"prerequisites\":[\"offline synthetic data\",\"isolated workspace\"],\"target\":\"Offline status card\"}",
+        "thread_id": "01a27f09-4843-7ad2-9041-dcc359fcb893",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427644.3021805,
+        "end": 1797427654.8587637,
+        "events_sha256": "f2595aaa08d98f2f1c6281c8c74708173ec7efa3213b4a0994d28256d8f207e6",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": "d17a6721-3d34-4a99-ad60-45ac782e6ad8"
+    },
+    "plan-review": {
+      "value": {
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"verdict\":\"PASS\"}",
+        "thread_id": "01a27f09-71a2-7230-a168-4e4635eaf7ef",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427654.8657637,
+        "end": 1797427662.7771053,
+        "events_sha256": "f17305a2ea00b809ca67a3f972ebabb48b68a44c10845bcd175482b7470d32b3",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": "d17a6721-3d34-4a99-ad60-45ac782e6ad8"
+    },
+    "ui-ux": {
+      "value": {
+        "heading": "Status",
+        "language_labels": {
+          "en": "Ready",
+          "km": "រួចរាល់",
+          "zh": "就绪"
+        },
+        "language_order": [
+          "km",
+          "en",
+          "zh"
+        ]
+      },
+      "record": {
+        "answer": "{\"heading\":\"Status\",\"language_labels\":{\"en\":\"Ready\",\"km\":\"រួចរាល់\",\"zh\":\"就绪\"},\"language_order\":[\"km\",\"en\",\"zh\"]}",
+        "thread_id": "01a27f09-90fc-7d52-b6dc-17990e233142",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.7937398,
+        "end": 1797427675.1778893,
+        "events_sha256": "e4e614ecec8e6db38ee911acdf7ca7d2612e5499467434b4a423317c2986bfb8",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": "d17a6721-3d34-4a99-ad60-45ac782e6ad8"
+    },
+    "backend": {
+      "value": {
+        "id": 1,
+        "status": "READY",
+        "version": 1
+      },
+      "record": {
+        "answer": "{\"id\":1,\"status\":\"READY\",\"version\":1}",
+        "thread_id": "01a27f09-90fc-7de1-9228-be9333c3c48d",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.7937398,
+        "end": 1797427674.9652033,
+        "events_sha256": "6c6eed2746d356ffc21dc5035462505d172a4c7173fefba0a84fe88d0ee22165",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": "d17a6721-3d34-4a99-ad60-45ac782e6ad8"
+    },
+    "database-funds": {
+      "value": {
+        "columns": [
+          "id",
+          "status",
+          "version"
+        ],
+        "primary_key": "id",
+        "table": "status_card"
+      },
+      "record": {
+        "answer": "{\"columns\":[\"id\",\"status\",\"version\"],\"primary_key\":\"id\",\"table\":\"status_card\"}",
+        "thread_id": "01a27f09-90fc-7e30-93ef-f2f3cd09ab6d",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.794949,
+        "end": 1797427674.2127385,
+        "events_sha256": "5218ed73094792550b0d1ead720dbe93168339a8f648f9d8a78f5aca4b13760f",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": "d17a6721-3d34-4a99-ad60-45ac782e6ad8"
+    },
+    "infrastructure": {
+      "value": {
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "network": false,
+        "runtime": "python-stdlib"
+      },
+      "record": {
+        "answer": "{\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"network\":false,\"runtime\":\"python-stdlib\"}",
+        "thread_id": "01a27f09-90fc-7a72-8224-fbec485dda4a",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.8144226,
+        "end": 1797427675.1620138,
+        "events_sha256": "f234e4e87dd062e1aab93cee4ae5c069488252975e63286fa2d40d1fcad04dde",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": "d17a6721-3d34-4a99-ad60-45ac782e6ad8"
+    },
+    "tester": {
+      "value": {
+        "assertions": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "status": "READY"
+      },
+      "record": {
+        "answer": "{\"assertions\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"status\":\"READY\"}",
+        "thread_id": "01a27f09-90da-7e62-b140-377c3eb643ef",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797427662.794949,
+        "end": 1797427674.2127385,
+        "events_sha256": "be4c97a56ac45769b4f270250222dd30606255f0a997f1fe7e85de1d65d85bf5",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": "d17a6721-3d34-4a99-ad60-45ac782e6ad8"
+    },
+    "frontend": {
+      "value": {
+        "html": "<!doctype html><html><head><meta charset=\"UTF-8\"><title>Status</title></head><body><main><h1>Status</h1><p lang=\"en\">Ready</p><p lang=\"km\">រួចរាល់</p><p lang=\"zh\">就绪</p></main></body></html>"
+      },
+      "record": {
+        "answer": "{\"html\":\"<!doctype html><html><head><meta charset=\\\"UTF-8\\\"><title>Status</title></head><body><main><h1>Status</h1><p lang=\\\"en\\\">Ready</p><p lang=\\\"km\\\">រួចរាល់</p><p lang=\\\"zh\\\">就绪</p></main></body></html>\"}",
+        "thread_id": "01a27f12-2cbd-7941-8983-eba7c8383e38",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797428227.0688615,
+        "end": 1797428237.1573365,
+        "events_sha256": "972e9a02bbae7f52dd26b2c2d6340d07cec220e74ba83bbd91cf0befe6a7afa5",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": null
+    },
+    "integration": {
+      "value": {
+        "files": [
+          "data.json",
+          "deployment.json",
+          "index.html",
+          "schema.json"
+        ],
+        "verdict": "INTEGRATE"
+      },
+      "record": {
+        "answer": "{\"files\":[\"data.json\",\"deployment.json\",\"index.html\",\"schema.json\"],\"verdict\":\"INTEGRATE\"}",
+        "thread_id": "01a27f12-5449-73c0-8a59-6f44b1be4d7c",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797428237.1928272,
+        "end": 1797428245.9458408,
+        "events_sha256": "4943db1d59e28611a3473a3cd994c14645bc18346ce30e25cd0a2f810e41769a",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": null
+    },
+    "security": {
+      "value": {
+        "checks": [
+          "offline",
+          "no_script",
+          "no_credentials"
+        ],
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"checks\":[\"offline\",\"no_script\",\"no_credentials\"],\"verdict\":\"PASS\"}",
+        "thread_id": "01a27f12-769f-7d21-9f16-3a6bfb9e6d66",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797428245.9799836,
+        "end": 1797428255.4262106,
+        "events_sha256": "cad63375f9a8eef107335a16c188ec6b0641046ec19839a93fe3cbcc9290a2d5",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": null
+    },
+    "independent-review": {
+      "value": {
+        "checks": [
+          "artifact_whitelist",
+          "offline_html",
+          "three_languages",
+          "api_contract",
+          "sqlite_roundtrip"
+        ],
+        "verdict": "PASS"
+      },
+      "record": {
+        "answer": "{\"checks\":[\"artifact_whitelist\",\"offline_html\",\"three_languages\",\"api_contract\",\"sqlite_roundtrip\"],\"verdict\":\"PASS\"}",
+        "thread_id": "01a27f12-9b85-7c40-afc7-e529f517cc1d",
+        "source": "codex",
+        "exit": 0,
+        "begin": 1797428255.432273,
+        "end": 1797428263.972106,
+        "events_sha256": "e65a5db434e675c4b30db44956a5bd3411c888e90dd6388404437a5713c2dd9a",
+        "stderr_sha256": "7424e0a8ebd7e4fab8c396150e5a305f3725fa9ba5ef1d52de76e9758f64a859"
+      },
+      "reused_from": null
+    }
+  },
+  "main_calls": 0,
+  "overlap_s": 11.3983,
+  "hashes": {
+    "data.json": "1b8fa23b04f369a7a3fcd52d0b004e89b02bc33599729c70a974b7130b650777",
+    "deployment.json": "31d3b912c1aeec2df3cb1c2800003f662658d6dc9b80fccd7c890c7c978f0d26",
+    "index.html": "c80769fdf1e8a72aac28712045f329bf230b8ed56324e86bd63192a885feaf6f",
+    "schema.json": "cb69efdd3784c6755d19af8a58caeee121cf943c67efbca754f7b970b8ddf4f2"
+  },
+  "checks": {
+    "artifact_whitelist": true,
+    "offline_html": true,
+    "three_languages": true,
+    "api_contract": true,
+    "sqlite_roundtrip": true
+  },
+  "security_gate": true,
+  "final_gate": true,
+  "status": "LOCAL_ROLE_CHAIN_PASS",
+  "professional_roles": 10,
+  "run_id": "76725c83-292c-4910-8a78-f2bd00404f9a",
+  "scope": "isolated artifact fixture, not business, remote merge or full V1.4",
+  "source_sha256": "5da32c6072c308ade16bc2cd0f25f2ed7ffcb53ae343b9304bdc935c92b00f1a",
+  "check_source_sha256": "136ec80a3b45dd880b7db0cbce87a89cc5bfe36eaf2c2c0b262f50dfdb88714f",
+  "reused_roles": [
+    "backend",
+    "database-funds",
+    "infrastructure",
+    "plan-review",
+    "planner",
+    "tester",
+    "ui-ux"
+  ]
+}
