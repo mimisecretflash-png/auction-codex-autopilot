@@ -1,0 +1,57 @@
+name: Isolated approval identity probe
+on:
+  push:
+    branches: [workflow/approval-probe-driver]
+permissions:
+  contents: read
+  checks: read
+  pull-requests: write
+concurrency:
+  group: v14-isolated-approval-probe
+  cancel-in-progress: false
+jobs:
+  approve-isolated:
+    if: github.repository == 'mimisecretflash-png/auction-codex-autopilot' && github.event.repository.id == 1498760238 && github.actor == 'mimisecretflash-png' && github.ref == 'refs/heads/workflow/approval-probe-driver'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: mimisecretflash-png/auction-codex-autopilot
+      EXPECTED_HEAD: 6fede74d36c2c64f361907818fd2d95c30dcfdd9
+      EXPECTED_BASE: 56d592805af144ba05885d6618585c8d91e606b1
+      REVIEW_SHA: 54cc0889621577faa5b4f40a794094579612d13bfb34731af5824da51657a215
+    steps:
+      - name: Verify exact isolated target and submit single bound review
+        shell: bash
+        run: |
+          set -euo pipefail
+          verify_target() {
+            gh api "repos/$REPO/pulls/2" | jq -e --arg h "$EXPECTED_HEAD" --arg b "$EXPECTED_BASE" '
+              .number == 2 and .state == "open" and .draft == false and .merged == false
+              and .head.repo.id == 1498760238 and .base.repo.id == 1498760238
+              and .user.login == "mimisecretflash-png"
+              and .head.ref == "workflow/v14-local-pilot" and .head.sha == $h
+              and .base.ref == "workflow/approval-probe-base" and .base.sha == $b' >/dev/null
+          }
+          verify_target
+          gh api "repos/$REPO/pulls/1" | jq -e --arg h "$EXPECTED_HEAD" --arg b "$EXPECTED_BASE" '
+            .state == "open" and .draft == true and .merged == false
+            and .head.sha == $h and .base.ref == "main" and .base.sha == $b' >/dev/null
+          gh api "repos/$REPO/commits/$EXPECTED_HEAD/check-runs" | jq -e --arg h "$EXPECTED_HEAD" '
+            any(.check_runs[]; .id == 153804850928 and .head_sha == $h
+              and .name == "workflow-gate" and .app.id == 15368 and .conclusion == "success")' >/dev/null
+          reviews="$(gh api "repos/$REPO/pulls/2/reviews")"
+          if jq -e --arg h "$EXPECTED_HEAD" 'any(.[]; .user.login == "github-actions[bot]" and .state == "APPROVED" and .commit_id == $h)' <<<"$reviews" >/dev/null; then
+            echo "EXISTING_BOUND_APPROVAL_NO_DUPLICATE"
+            exit 0
+          fi
+          jq -e 'length == 0' <<<"$reviews" >/dev/null
+          verify_target
+          jq -n --arg h "$EXPECTED_HEAD" --arg proof "$REVIEW_SHA" \
+            '{event:"APPROVE",commit_id:$h,body:("Isolated platform identity test only. Technical role 11 PASS on exact HEAD; independent receipt SHA256 "+$proof+"; thread 01a280b1-e431-7841-8649-edc30ae8eec9; official workflow-gate job 153804850928 SUCCESS. This is not approval of PR #1 or a production release.")}' |
+            gh api --method POST "repos/$REPO/pulls/2/reviews" --input - |
+            jq -e --arg h "$EXPECTED_HEAD" 'select(.state == "APPROVED" and .commit_id == $h and .user.login == "github-actions[bot]") | {id,state,commit_id,reviewer:.user.login}'
+          verify_target
+          gh api "repos/$REPO/pulls/2/reviews" | jq -e --arg h "$EXPECTED_HEAD" '
+            [.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED" and .commit_id == $h)] | length == 1'
+          echo "BOUND_APPROVAL_SUBMITTED"
