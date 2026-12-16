@@ -1,0 +1,270 @@
+
+
+
+
+11 三语国际化与本地化
+语言：km-KH（默认）、en-US、zh-CN；时区 Asia/Phnom_Penh，数据库存 UTC timestamptz；界面显示
+
+用户选择地区格式，竞拍时间不因语言切换变化。USD cents 唯一虚拟结算；KHR 参考标价标注汇率版本和四
+
+舍五入，不参与扣款。
+
+中文                       English                 ភាសាខ្រ（待本地审校示例）
+
+首页                       Home                    ទំព័រដើម
+
+立即出价                     Bid now                 ដេញថ្ឥឡូវនេះ
+
+我的订单                     My orders               ការបញ្ជា ទិញរបស់ខ្ញុំ
+
+剩余时间                     Time remaining          ពេលវេលានៅសល់
+
+自动出价                     Auto bid                ការដេញថ្ដោយស្វ័យប្វត្តិ
+
+我的自动出价                   My auto bids            ការដេញថ្ស្វ័យប្វត្តិរបស់ខ្ញុំ
+
+保底实验                     Reserve experiment      ការពិសោធន៍តម្បម្ង
+
+
+
+代码文案使用稳定 message_key 和 ICU 参数；不能拼接翻译句子。API 返回 reason_code 和结构化参数，由
+
+前端翻译；日志保留稳定代码，后台显示本地化解释。动态内容 translation 表保存
+
+entity_type/id/field/locale/text/version；支持导入导出、缺失检查、草稿审校和版本回滚。发布时核心文
+
+案、分区、规则、费用、订单、错误提示三语必须齐全，禁止仅一语发布；非关键旧内容可回退英语且标记待
+
+翻译。
+
+验收：切换语言不刷新竞拍连接或重复出价；高棉语正确字形、断行与字号；所有页面及错误状态检查；搜索
+
+支持 Unicode 正规化和三语字段；语言偏好持久化。高棉语母语审校是发布门禁，本文示例不是审校通过的完
+
+整翻译库。
+
+
+
+
+12 技术架构与开源复用门禁
+Monorepo：apps/web (Next.js 前后台)、apps/server (Fastify REST+WS)、apps/bot (用户授权自动出价
+
+Worker + 隔离保底实验 Worker；测试工具独立命名空间)；packages/shared (协议/类型)、auction-core (规
+
+
+
+
+                                                                         设计基线 • 2026-12-09   /   9
+<PARSED TEXT FOR PAGE: 10 / 16>
+PENNY AUCTION LAB / V1.0-R1 产品与技术实施规范
+
+
+
+则)、database (迁移)、simulation (时钟/回放)、ui (组件)。PostgreSQL 权威状态，Redis 缓存/通知；可靠任
+
+务使用 PostgreSQL outbox + 可重试 worker，避免首版额外队列框架。
+
+能力                               兼容候选基线（非安装确认）
+
+Runtime / workspace              Node.js 22 LTS 版本线、pnpm 10、TypeScript 5.x
+
+Web                              Next.js 16 / React 19，Tailwind 4，shadcn/ui 精选组件，next-intl 4
+
+Server                           Fastify 5、@fastify/websocket 对应兼容版本、Zod 4、Pino
+
+Persistence                      PostgreSQL 17 稳定版本线；Redis 兼容版本待许可证门禁（可选 Valkey 兼容替代
+                                 需验证）；Drizzle ORM
+
+UI                               Lucide、Motion、TanStack Table、ECharts、React Hook Form、dnd kit 按需
+
+Test                             Vitest、fast-check、Playwright、Testcontainers、k6
+
+
+
+不直接复制 DealDash 品牌、专有源码、图片；竞拍仓库只作为参考候选，未审计不得引入。S02 必须锁定精
+
+确补丁版本、镜像 digest、pnpm-lock.yaml；核查官方仓库/发布包 LICENSE、SPDX、依赖 SBOM、CVE、兼
+
+容构建与再分发义务。无证据则更换候选；不要求盲用最新。Redis 许可证选择须明确批准。不得为满足候选
+
+表而安装多个同类框架。
+
+本地 Docker Compose 五服务 web/server/bot/postgres/redis；默认绑定 127.0.0.1；数据库不公开端口；环
+
+境变量示例不含真实密钥；healthcheck、迁移 job、持久卷、版本回滚。API 与 UI 同源代理减少跨域配置。
+
+
+
+
+13 数据库实施契约
+全表 UUID 主键（事件序号 BIGINT）；created_at/updated_at 为 UTC；涉及实验的实体含
+
+environment_id；金额 BIGINT cents、券 BIGINT；跨环境外键使用复合键；敏感地址独立受限表。以下为最
+
+低逻辑字段，迁移阶段产出完整 SQL DDL、索引与约束测试。
+
+表组                               关键字段与约束
+
+users, sessions, roles,          user_id、kind、locale、status；手机号规范化唯一（真实为空可选）；会话哈希、
+role_grants                      expires_at
+
+products, skus, categories,      slug 唯一；SKU code 唯一；type、cost_cents、retail_cents；多对多关联
+zones
+
+inventory, inventory_moves       sku_id、available、reserved、allocated、shipped、quarantine；各项非负；
+                                 movement_ref 唯一
+
+rule_templates, rule_versions,   version、rule_snapshot、status、price_cents、seq、leader_id、ends_at、
+lots                             hard_ends_at、paused_remaining_ms、reserve_cents；索引(status, ends_at)
+
+bids, bid_requests               lot_id、seq、actor_id、kind、credit_units、price_after、accepted_at；
+                                 unique(lot_id,seq)；unique(actor_id,idempotency_key)
+
+
+
+
+                                                                                  设计基线 • 2026-12-09   /   10
+<PARSED TEXT FOR PAGE: 11 / 16>
+PENNY AUCTION LAB / V1.0-R1 产品与技术实施规范
+
+
+
+表组                               关键字段与约束
+
+wallets, credit_batches,         asset、balance、bucket、source、expiry、ref_type/id、reversal_of；journal
+journals, journal_lines          ref 唯一；每 journal 每资产借贷平衡
+
+settlements, orders,             unique(lot_id) 成交结算；order_type、status、amount、address_snapshot、
+addresses, payments              payment_ref；外部/模拟事件唯一
+
+shipments, shipment_events,      order_id、carrier、tracking_no、status；unique(provider,event_id)；
+returns                          refund_ref 唯一
+
+auto_bid_grants,                 授权 owner/lot/env/start/end/version/limits/used/reserved/status；尝试
+auto_bid_attempts,               unique(grant_id,trigger_seq,version)；实验配置/运行独立 actor_kind 与虚拟账
+reserve_policies, reserve_runs   本；拒绝跨环境。
+
+simulation_runs, scenarios,      seed、clock_mode、config_hash、engine_version、event_seq、reason、
+decision_logs                    result_hash
+
+outbox, idempotency,             event_id、aggregate_id、seq、payload、retry_at、published_at；
+audit_logs, settings             unique(scope,key)；append-only audit
+
+page_versions, translations,     page_id/version、locale、template、event_id、read_at、season_id、
+notifications, scores            rule_version；唯一发布版本
+
+
+
+索引：bids(lot_id,seq DESC)、orders(user_id,created_at)、ledger(account_id,created_at)、
+
+outbox(published_at,retry_at)、auto_bid_grants(owner_id,status,start_at)、
+
+reserve_runs(environment_id,status)。外键 RESTRICT 保护历史；软删除或归档。账本更新、库存变动、订
+
+单及事件同事务；迁移版本化、备份后执行，回滚或前向修复需保留数据。
+
+
+
+
+14 状态机、并发与一致性
+竞拍：DRAFT→SCHEDULED→ACTIVE→SETTLING→SETTLED/UNSOLD；ACTIVE↔PAUSED；允许
+
+DRAFT/SCHEDULED/ACTIVE/PAUSED→CANCELLED；SETTLED 不可回退，错误用补偿事件。SETTLING 必
+
+须可恢复，结算结果唯一。每次有效变更递增 lot.seq。
+
+出价事务顺序：验证会话及环境→取得请求幂等记录→锁 lot 行→读取数据库权威当前时间→校验状态、时间、
+
+资格、规则版本→按稳定顺序锁 wallet/credit batches 及相关授权预算→校验余额、价格与预算→扣券并追加
+
+journal→写 bid、更新 price/leader/ends_at/seq→写 outbox 和请求结果→提交→异步推送。失败全回滚。
+
+锁顺序统一，跨账户转移按账户 ID 排序；死锁/序列化失败有限次数重试并保持原幂等键。
+
+幂等：同 actor/scope/key + 相同 payload_hash 返回原结果；不同 payload 返回
+
+IDEMPOTENCY_MISMATCH。未知超时先查询原请求状态。请求记录保留至少 7 天；订单/支付/结算业务唯一
+
+键永久有效。结算 worker 锁 lot 后重新判断截止时间，唯一 settlement_id，订单/库存/账本/事件一次提交。
+
+恢复任务扫描到期 ACTIVE、SETTLING 和未发布 outbox。
+
+
+
+
+                                                                                 设计基线 • 2026-12-09   /   11
+<PARSED TEXT FOR PAGE: 12 / 16>
+PENNY AUCTION LAB / V1.0-R1 产品与技术实施规范
+
+
+
+Redis 中断不影响已经提交的交易；WS 无法同步时前台进入重连并禁出价。数据库不可用拒绝新交易。缓存不
+
+得参与最终时间/余额判定。取消和暂停均通过同一状态锁；任何已提交事务不因急停倒写历史。
+
+
+
+
+15 API 与实时协议
+统一 /api/v1；JSON schema 验证、请求 ID；金额和 BIGINT 对外使用十进制字符串，ISO 8601 UTC 时间；分
+
+页 cursor/limit（默认 20，最大 100）。认证 cookie + CSRF 防护；管理端权限检查每个动作。所有写入使用
+
+Idempotency-Key 或版本条件。
+
+路由（方法）                         核心输入→输出
+
+POST /auth/test-login；         test_account_id→session；退出失效
+POST /auth/logout
+
+GET /products；GET /zones；      filters,cursor→items,next_cursor
+GET /lots
+
+GET /lots/:id                  →state,seq,price_cents,ends_at,server_time,rule,leader
+
+POST /lots/:id/bids            key, expected_rule_version→bid_id,seq,price_after,ends_at,balance
+
+GET /requests/:key；GET         →原结果；after_seq→events
+/lots/:id/bids
+
+POST/GET /auto-                本人授权
+bids；GET/PATCH /auto-          lot_id,start_at,end_at,max_bids,max_credits,max_price_cents,max_total_cost
+bids/:id；POST /auto-           _cents；版本条件修改；pause/resume/stop；返回状态、消耗与剩余额度。
+
+bids/:id/actions
+
+GET /wallet；GET                →资产、流水；测试额度→journal
+/wallet/ledger；POST
+/test/topups
+
+POST /buy-now；GET              lot_id→order；查询；地址快照及费用
+/orders；PATCH
+/orders/:id/address
+
+POST /orders/:id/pay；          模拟付款、签收、售后→订单状态
+POST /orders/:id/confirm；
+POST /orders/:id/returns
+
+POST /admin/lots；POST          SKU,rule_version,schedule；pause/resume/cancel→lot
+/admin/lots/:id/actions
+
+GET /admin/auto-bids；          授权任务监控/安全停止（不得代用户加额或启动）；SUPER_ADMIN 实验启停；独
+POST                           立急停与审计。
+/admin/auto-bids/:id/safety-
+stop；POST /admin/reserve-
+runs/:id/actions
+
+
+
+                                                                                  设计基线 • 2026-12-09   /     12
+<PARSED TEXT FOR PAGE: 13 / 16>
+PENNY AUCTION LAB / V1.0-R1 产品与技术实施规范
+
+
+
+路由（方法）                         核心输入→输出
+
+POST /admin/simulations；       scenario_id,seed→run；scope→差异明细
+GET /admin/reconciliation
+
+GET/POST/PATCH                 编辑草稿、版本条件、发布/归档/回滚动作
