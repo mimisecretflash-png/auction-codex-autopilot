@@ -1,5 +1,6 @@
 """V1.4 ten-role chain acceptance fixture. Isolated, offline sample; not business deployment."""
-import argparse, concurrent.futures, hashlib, json, os, pathlib, shutil, subprocess, time, uuid
+import argparse, concurrent.futures, hashlib, json, os, pathlib, shutil, sqlite3, subprocess, time, uuid
+from contextlib import closing
 from role_chain_checks import verify_artifacts, require_verdict
 from pilot_checks import parse_events, load_result, sha
 
@@ -39,18 +40,74 @@ plan={"target":"Offline status card","files":names,"prerequisites":["offline syn
 html='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Status</title></head><body><main><h1>Status</h1><p lang="km">រួចរាល់</p><p lang="en">Ready</p><p lang="zh">就绪</p></main></body></html>'
 testplan={"assertions":assertions,"status":"READY"}
 security={"verdict":"PASS","checks":["offline","no_script","no_credentials"]}
-db=SQLiteFlowPersistence(str(root/"flow_states.db"))
+dbpath=root/"flow_states.db"
+records=run/"roles"
+expected_keys={"planner","plan-review","ui-ux","backend","database-funds","infrastructure","tester","frontend","integration","security","independent-review"}
+accepted={}
 
 def canonical(obj):return json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+def ledger():
+    conn=sqlite3.connect(dbpath.as_uri()+"?mode=rw",uri=True,timeout=30)
+    conn.execute("PRAGMA synchronous=FULL")
+    return conn
+
+def seal(key,digest,receipt):
+    with closing(ledger()) as conn,conn:
+        changed=conn.execute("UPDATE role_chain_intents SET receipt_sha256=? WHERE run_id=? AND role_key=? AND prompt_sha256=? AND receipt_sha256 IS NULL",
+                             (receipt,rid,key,digest)).rowcount
+        if changed!=1:raise RuntimeError("Role ledger mismatch: "+key)
+
+def validate(work,key,digest,receipt):
+    intent=work/"intent.json";record=work/"result.json"
+    if any(p.is_symlink() for p in work.iterdir()):raise RuntimeError("Role evidence symlink")
+    if intent.exists() and not record.is_file():raise RuntimeError("Unresolved operation: "+key)
+    if not intent.is_file() or not record.is_file():raise RuntimeError("Incomplete role receipt: "+key)
+    if json.loads(intent.read_text(encoding="utf-8"))!={"key":key,"mode":a.mode,"prompt_sha256":digest}:
+        raise RuntimeError("Recorded prompt changed: "+key)
+    actual=sha(record)
+    if receipt is not None and actual!=receipt:raise RuntimeError("Recorded receipt changed: "+key)
+    result=load_result(work,key,a.mode)
+    return result,actual
+
+def preflight(config_hash):
+    with closing(ledger()) as conn,conn:
+        conn.execute("BEGIN")
+        registration=conn.execute("SELECT config_sha256 FROM role_chain_runs WHERE run_id=?",(rid,)).fetchone()
+        if registration is None:raise RuntimeError("Missing run registration")
+        if registration!=(config_hash,):raise RuntimeError("Resume configuration mismatch")
+        entries={key:(digest,receipt) for key,digest,receipt in conn.execute(
+            "SELECT role_key,prompt_sha256,receipt_sha256 FROM role_chain_intents WHERE run_id=?",(rid,))}
+    if records.is_symlink():raise RuntimeError("Role directory is a symlink")
+    if not records.is_dir():raise RuntimeError("Missing roles directory")
+    directories=set()
+    for work in records.iterdir():
+        if work.name not in expected_keys or work.is_symlink() or not work.is_dir():raise RuntimeError("Unexpected role directory")
+        directories.add(work.name)
+    if directories!=set(entries):raise RuntimeError("Role ledger directory mismatch")
+    pending=[]
+    for key,(digest,receipt) in entries.items():
+        _,actual=validate(records/key,key,digest,receipt)
+        if receipt is None:pending.append((key,digest,actual))
+        accepted[key]=(digest,actual)
+    for key,digest,actual in pending:seal(key,digest,actual)
+
 def role(key,job,payload,want,exact=True):
-    work=run/"roles"/key;work.mkdir(parents=True,exist_ok=True)
+    work=records/key
     prompt=("You are the "+job+" role in an isolated offline synthetic workflow acceptance test. "
             "Use only the provided sample data; do not use tools, files, external resources or network. "
             "Return a single valid JSON value with no prose or markdown. "+payload)
     digest=hashlib.sha256(prompt.encode()).hexdigest()
     intent=work/"intent.json"; record=work/"result.json"
     reused_from=None
-    if reuse is not None and key in reusable and not record.exists() and not intent.exists():
+    if key in accepted:
+        recorded,receipt=accepted[key]
+        if recorded!=digest:raise RuntimeError("Recorded prompt changed: "+key)
+        result,_=validate(work,key,digest,receipt)
+    else:
+        with closing(ledger()) as conn,conn:
+            conn.execute("INSERT INTO role_chain_intents(run_id,role_key,prompt_sha256) VALUES(?,?,?)",(rid,key,digest))
+        work.mkdir()
+    if key not in accepted and reuse is not None and key in reusable:
         old=reuse/"roles"/key
         old_intent=json.loads((old/"intent.json").read_text(encoding="utf-8"))
         if old_intent.get("prompt_sha256")!=digest:
@@ -59,14 +116,13 @@ def role(key,job,payload,want,exact=True):
         if previous!=prior["roles"][key]["record"]:
             raise RuntimeError("Prior role evidence mismatch: "+key)
         for filename in ("intent.json","events.jsonl","stderr.log","result.json"):
-            shutil.copy2(old/filename,work/filename)
+            with (old/filename).open("rb") as src,(work/filename).open("xb") as dst:
+                shutil.copyfileobj(src,dst);dst.flush();os.fsync(dst.fileno())
         reused_from=reuse.name
-    if record.exists():
-        if json.loads(intent.read_text(encoding="utf-8")).get("prompt_sha256")!=digest:
-            raise RuntimeError("Recorded prompt changed: "+key)
-        result=load_result(work,key,a.mode)
-    else:
-        if intent.exists():raise RuntimeError("Unresolved operation: "+key)
+        result,receipt=validate(work,key,digest,sha(old/"result.json"))
+        if result!=previous:raise RuntimeError("Prior role evidence mismatch: "+key)
+        seal(key,digest,receipt)
+    elif key not in accepted:
         with intent.open("x",encoding="utf-8") as f:
             json.dump({"key":key,"mode":a.mode,"prompt_sha256":digest},f);f.flush();os.fsync(f.fileno())
         if a.fixture_stop=="after-plan-intent" and key=="planner":os._exit(73)
@@ -86,11 +142,12 @@ def role(key,job,payload,want,exact=True):
             json.dump(result,f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
         os.replace(tmp,record)
         if a.fixture_stop=="after-plan-result" and key=="planner":os._exit(73)
+        result,receipt=validate(work,key,digest,None)
+        seal(key,digest,receipt)
     value=json.loads(result["answer"])
     if exact and value!=want:raise ValueError("Role contract failed: "+key)
     return {"value":value,"record":result,"reused_from":reused_from}
 
-@persist(persistence=db)
 class Chain(Flow):
     @start()
     def planning(self):
@@ -162,26 +219,30 @@ class Chain(Flow):
 
 with portalocker.Lock(str(root/"pilot.lock"),timeout=0,fail_when_locked=True):
     config={"run_id":rid,"mode":a.mode,"source_sha256":sha(__file__),"check_source_sha256":sha(pathlib.Path(__file__).with_name("role_chain_checks.py")),"parser_sha256":sha(pathlib.Path(__file__).with_name("pilot_checks.py")),"codex":a.codex,"reuse":str(reuse) if reuse else None}
+    config_hash=hashlib.sha256(canonical(config).encode()).hexdigest()
     if run.is_symlink():raise SystemExit("Run is a symlink")
     cp=run/"config.json"
     if a.resume:
         if not cp.is_file() or cp.is_symlink() or json.loads(cp.read_text(encoding="utf-8"))!=config:
             raise SystemExit("Resume configuration mismatch")
-        # Before ANY model dispatch, check unresolved or tampered receipts.
-        records=run/"roles"
-        if records.is_symlink():raise SystemExit("Role directory is a symlink")
-        expected_keys={"planner","plan-review","ui-ux","backend","database-funds","infrastructure","tester","frontend","integration","security","independent-review"}
-        if records.exists():
-            for work in records.iterdir():
-                if work.name not in expected_keys or work.is_symlink() or not work.is_dir():raise SystemExit("Unexpected role directory")
-                if (work/"intent.json").exists() and not (work/"result.json").is_file():raise SystemExit("Unresolved operation: "+work.name)
-                if not (work/"intent.json").is_file() or not (work/"result.json").is_file():raise SystemExit("Incomplete role receipt: "+work.name)
-                if any(p.is_symlink() for p in work.iterdir()):raise SystemExit("Role evidence symlink")
-                load_result(work,work.name,a.mode)
+        if not dbpath.is_file() or dbpath.is_symlink():raise SystemExit("Missing independent run ledger")
+        try:preflight(config_hash)
+        except (sqlite3.Error,RuntimeError) as exc:raise SystemExit(str(exc))
     else:
         if run.exists():raise SystemExit("Run directory already exists; use bound --resume or inspect evidence")
+        if dbpath.is_symlink():raise SystemExit("Run ledger is a symlink")
+        with closing(sqlite3.connect(dbpath,timeout=30)) as conn,conn:
+            conn.execute("PRAGMA synchronous=FULL")
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("CREATE TABLE IF NOT EXISTS role_chain_runs(run_id TEXT PRIMARY KEY,config_sha256 TEXT NOT NULL)")
+            conn.execute("CREATE TABLE IF NOT EXISTS role_chain_intents(run_id TEXT NOT NULL,role_key TEXT NOT NULL,prompt_sha256 TEXT NOT NULL,receipt_sha256 TEXT,PRIMARY KEY(run_id,role_key))")
+            conn.execute("INSERT INTO role_chain_runs(run_id,config_sha256) VALUES(?,?)",(rid,config_hash))
+            if conn.execute("SELECT 1 FROM role_chain_intents WHERE run_id=?",(rid,)).fetchone():
+                raise SystemExit("Existing role ledger entries")
         run.mkdir()
+        records.mkdir()
         with cp.open("x",encoding="utf-8") as f:json.dump(config,f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
+    Chain=persist(persistence=SQLiteFlowPersistence(str(dbpath)))(Chain)
     flow=Chain()
     try:
         flow.kickoff(inputs={"id":rid})
