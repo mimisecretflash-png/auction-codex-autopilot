@@ -11,6 +11,7 @@ import re
 import subprocess
 import time
 import uuid
+from pilot_checks import parse_events, load_result, validate_completed, sha
 
 from crewai.flow.flow import Flow, start, listen
 from crewai.flow.persistence import persist, SQLiteFlowPersistence
@@ -58,7 +59,7 @@ def call_role(role, attempt, prompt, fixture_answer):
     report = work / "result.json"
     if report.exists():
         # A recorded result is reused, never reissued.
-        return json.loads(report.read_text(encoding="utf-8"))
+        return load_result(work,key,args.mode)
     intent = work / "intent.json"
     # Existing intent without a result is an unknown outcome; stop, never reissue.
     if intent.exists():
@@ -86,19 +87,10 @@ def call_role(role, attempt, prompt, fixture_answer):
             with out.open("wb") as stdout, err.open("wb") as stderr:
                 proc = subprocess.run(cmd, cwd=work, stdin=subprocess.DEVNULL, stdout=stdout,
                                       stderr=stderr, timeout=90)
-            events = []
-            for line in out.read_text(encoding="utf-8-sig", errors="replace").splitlines():
-                try:
-                    events.append(json.loads(line))
-                except ValueError:
-                    pass
-            texts = [x["item"].get("text","") for x in events
-                     if x.get("type")=="item.completed" and x.get("item",{}).get("type")=="agent_message"]
-            threads = [x.get("thread_id") for x in events if x.get("type")=="thread.started"]
-            if proc.returncode or not texts or not threads or not any(x.get("type")=="turn.completed" for x in events):
-                raise RuntimeError(f"Codex failed: {key}; exit={proc.returncode}")
-            result = {"answer": texts[-1].strip(), "thread_id": threads[0], "exit": proc.returncode,
-                      "source": "codex", "begin": begin, "end": time.time()}
+            answer,thread=parse_events(out,proc.returncode)
+            result = {"answer":answer, "thread_id":thread, "exit":proc.returncode,
+                      "source":"codex","begin":begin,"end":time.time(),
+                      "events_sha256":sha(out),"stderr_sha256":sha(err)}
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"Codex timed out: {key}") from None
     tmp=report.with_suffix(".tmp")
@@ -122,9 +114,12 @@ class PilotFlow(Flow):
                     or canonical_verdict(self.state.get("review_1",{}).get("answer","")) != "FAIL:backend"
                     or {k:v["answer"] for k,v in self.state.get("roles",{}).items()} != expected):
                     raise RuntimeError("Format-only recovery precondition failed")
-                self.state["recovery"] = {"previous":"BLOCKED","reason":"format-only correction; reuse all existing responses"}
+                self.state["recovery"] = {"previous":"BLOCKED","previous_reason":self.state.pop("reason"),
+                                          "reason":"format-only correction; reuse all existing responses"}
                 self.state.update({"phase":"CANDIDATES","status":"IN_PROGRESS"})
                 print("RECOVER_FORMAT_ONLY",flush=True)
+            elif self.state["phase"] not in {"PLANNED","CANDIDATES","REVIEW_PASS","LOCAL_PASS","BLOCKED"}:
+                raise RuntimeError("Unknown persisted phase")
             return
         self.state.update({"phase":"PLANNED", "mode":args.mode, "tasks":expected,
                            "main_calls":0, "attempts":{}, "roles":{}, "failures":[],
@@ -168,6 +163,8 @@ class PilotFlow(Flow):
             result = call_role("independent-review", review_no, prompt, correct_verdict)
             if args.mode=="live":
                 prior = {x["thread_id"] for x in self.state["roles"].values()}
+                if review_no==2:
+                    prior.add(self.state["review_1"]["thread_id"])
                 if result["thread_id"] in prior:
                     raise RuntimeError("Review must use fresh thread")
             self.state[f"review_{review_no}"] = result
@@ -189,6 +186,7 @@ class PilotFlow(Flow):
                 candidates[role]=r["answer"]
             if args.mode == "fixture" and args.fault == "second-failure":
                 candidates[role]="INJECTED_SECOND_BAD"
+                self.state["fixture_injected_candidates"]=dict(candidates)
             print("TARGETED_REPAIR", flush=True)
 
     @listen(review_and_repair)
@@ -203,6 +201,14 @@ class PilotFlow(Flow):
             print("LOCAL_PILOT_PASS", flush=True)
         elif self.state["phase"] not in {"LOCAL_PASS","BLOCKED"}:
             raise RuntimeError("Unrecognized phase")
+        if self.state["phase"]=="LOCAL_PASS":
+            validate_completed(self.state,run_dir,args.mode,expected,canonical_verdict)
+            if self.state.get("reason"):
+                recovery=self.state.get("recovery")
+                if not recovery or self.state["reason"]!="Reviewer verdict mismatch":
+                    raise RuntimeError("Unexpected current failure reason")
+                recovery["previous_reason"]=self.state.pop("reason")
+            print("COMPLETED_EVIDENCE_VALIDATED",flush=True)
         return self.state
 
 # Use the existing portalocker dependency as an OS-backed single instance lock.
@@ -211,9 +217,11 @@ with portalocker.Lock(str(root/"pilot.lock"),timeout=0,fail_when_locked=True):
     flow = PilotFlow()
     flow.kickoff(inputs={"id":run_id})
     summary = dict(flow.state)
-summary["run_id"]=run_id
-summary["scope"]="local synthetic pilot; no GitHub/Slack merge, no production, no process crash recovery claim"
-(run_dir/"summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    summary["run_id"]=run_id
+    summary["scope"]="local synthetic pilot; no GitHub/Slack merge, no production, no process crash recovery claim"
+    tmp=run_dir/"summary.tmp"
+    tmp.write_text(json.dumps(summary,indent=2),encoding="utf-8")
+    os.replace(tmp,run_dir/"summary.json")
 print(json.dumps({"status":summary.get("status"),"mode":args.mode,"run_id":run_id,
                   "phase":summary.get("phase"),"attempts":summary.get("attempts"),
                   "failures":summary.get("failures"),"overlap_s":summary.get("overlap_s"),

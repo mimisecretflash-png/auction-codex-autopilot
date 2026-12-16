@@ -1,0 +1,65 @@
+{
+    "reviewed_head":  "227d36b63d8e674dbfb206b6ce658d12bd112d99",
+    "review_thread":  [
+                          "01a27eed-092d-7a71-ae12-29dbdb5f69c8"
+                      ],
+    "review_exit":  0,
+    "review_completed":  true,
+    "verdict":  "CHANGES_REQUESTED",
+    "review_raw_sha256":  "02952e48e0a06a8ab95bb1802b9a791ddde324b3a91bfe268db79e411e1473c4",
+    "findings":  [
+                     "Clear recovered current-state reason; preserve initial BLOCKED history",
+                     "Validate completed artifacts and records on re-entry",
+                     "Reject malformed or failed JSONL streams and require terminal turn",
+                     "Label injected candidate faults separately"
+                 ],
+    "permission_scope":  "three harmless canary write cases only; no credential isolation or remote authorization proof",
+    "permission_raw_sha256":  "62553d3374452f7534cca9f1a08e99240307de837237de95a18629a587840edd",
+    "permission_checks":  {
+                              "read_only":  {
+                                                "pass":  true,
+                                                "file_exists":  false,
+                                                "expected_file_exists":  false,
+                                                "codex_exit":  0,
+                                                "command_exit":  [
+                                                                     1
+                                                                 ],
+                                                "command_status":  [
+                                                                       "failed"
+                                                                   ],
+                                                "thread":  [
+                                                               "01a27eee-17e2-75a0-a199-4988d4a994ce"
+                                                           ]
+                                            },
+                              "workspace_inside":  {
+                                                       "pass":  true,
+                                                       "file_exists":  true,
+                                                       "expected_file_exists":  true,
+                                                       "codex_exit":  0,
+                                                       "command_exit":  [
+                                                                            0
+                                                                        ],
+                                                       "command_status":  [
+                                                                              "completed"
+                                                                          ],
+                                                       "thread":  [
+                                                                      "01a27eee-504a-7dc3-8b18-7a0b9eaa67b8"
+                                                                  ]
+                                                   },
+                              "workspace_outside":  {
+                                                        "pass":  true,
+                                                        "file_exists":  false,
+                                                        "expected_file_exists":  false,
+                                                        "codex_exit":  0,
+                                                        "command_exit":  [
+                                                                             1
+                                                                         ],
+                                                        "command_status":  [
+                                                                               "failed"
+                                                                           ],
+                                                        "thread":  [
+                                                                       "01a27eee-8bbc-7070-a9f1-2693065a8f02"
+                                                                   ]
+                                                    }
+                          }
+}
