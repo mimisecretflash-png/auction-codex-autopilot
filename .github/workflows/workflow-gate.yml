@@ -101,7 +101,7 @@ jobs:
           export DAGU_HOME="$RUNNER_TEMP/dagu-home"
           python3 -I -X utf8 -m unittest discover -s workflow-dagu -v 2>&1 | tee "$RUNNER_TEMP/trusted-assertions.log"
           grep -qE '^OK( \(.*\))?$' "$RUNNER_TEMP/trusted-assertions.log" || { echo "::error::trusted assertions did not report OK; failing closed"; exit 1; }
-          grep -qE '^Ran [1-9][0-9]* tests?$' "$RUNNER_TEMP/trusted-assertions.log"
+          grep -qE '^Ran [1-9][0-9]* tests? in ' "$RUNNER_TEMP/trusted-assertions.log"
           echo "Trusted assertions passed against PR code: digest=$DIGEST base=$TRUSTED_BASE_SHA"
       - name: Run PR-supplied supplemental checks
         shell: bash
