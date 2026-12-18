@@ -1,0 +1,67 @@
+name: workflow-gate
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: workflow-gate-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  workflow-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PYTHONUTF8: "1"
+    steps:
+      - name: Verify exact PR HEAD
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == "mimisecretflash-png/auction-codex-autopilot" ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          git init -q "$RUNNER_TEMP/source"
+          cd "$RUNNER_TEMP/source"
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          echo "::add-mask::$AUTH_HEADER"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
+          unset AUTH_HEADER GITHUB_TOKEN
+          [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
+          git checkout --detach -q FETCH_HEAD
+          echo "Verified PR HEAD: $(git rev-parse HEAD)"
+      - name: Install pinned Dagu
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o dagu.tar.gz https://github.com/dagucloud/dagu/releases/download/v2.30.1/dagu_2.30.1_linux_amd64.tar.gz
+          echo 'c50565efcde0bb29f322046315f4b8bb4fc36c6e1685f581e5fb9e307de8664e  dagu.tar.gz' | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          python3 - <<'PY'
+          import pathlib, shutil, tarfile
+          with tarfile.open("dagu.tar.gz") as archive:
+              files = [m for m in archive.getmembers() if m.isfile() and pathlib.PurePosixPath(m.name).name == "dagu"]
+              assert len(files) == 1, "expected one dagu executable"
+              target = pathlib.Path("bin/dagu")
+              with archive.extractfile(files[0]) as source, target.open("wb") as dest:
+                  shutil.copyfileobj(source, dest)
+              target.chmod(0o755)
+          PY
+          ln -s "$(command -v python3)" "$RUNNER_TEMP/bin/python"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/dagu" version
+      - name: Run existing Dagu contract tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/source"
+          export DAGU_BIN="$RUNNER_TEMP/bin/dagu"
+          export DAGU_HOME="$RUNNER_TEMP/dagu-home"
+          "$DAGU_BIN" validate workflow-dagu/pipeline.yaml
+          python3 -m unittest discover -s workflow-dagu -v
+          echo "Offline contract only; live scheduling remains disabled."

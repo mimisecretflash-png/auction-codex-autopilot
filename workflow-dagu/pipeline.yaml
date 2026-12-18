@@ -1,0 +1,52 @@
+# Offline fixture only. Never connect this DAG to the live task queue.
+type: graph
+working_dir: ..
+params:
+  - SCENARIO: repair
+env:
+  - FIXTURE_SCENARIO: ${params.SCENARIO}
+steps:
+  - id: claim
+    run: python workflow-dagu/bridge.py --fixture claim
+  - id: implement
+    depends: claim
+    run: python workflow-dagu/bridge.py --fixture implement
+  - id: review
+    depends: implement
+    run: python workflow-dagu/bridge.py --fixture review
+    outputs:
+      - name: verdict
+  - id: route
+    depends: review
+    action: router.route
+    with:
+      value: ${steps.review.outputs.verdict}
+      routes:
+        reviewed: [direct]
+        changes_requested: [repair]
+  - id: direct
+    depends: route
+    continue_on: skipped
+    run: python workflow-dagu/bridge.py --fixture check
+  - id: repair
+    depends: route
+    run: python workflow-dagu/bridge.py --fixture repair
+  - id: final_review
+    continue_on: skipped
+    depends: repair
+    preconditions:
+      - condition: ${steps.review.outputs.verdict}
+        expected: changes_requested
+    run: python workflow-dagu/bridge.py --fixture final_review
+  - id: merge
+    depends: [direct, final_review]
+    run: python workflow-dagu/bridge.py --fixture merge
+  - id: handoff
+    depends: merge
+    run: python workflow-dagu/bridge.py --fixture handoff
+  - id: next
+    depends: handoff
+    run: python workflow-dagu/bridge.py --fixture next
+  - id: claim_next
+    depends: next
+    run: python workflow-dagu/bridge.py --fixture --task 2 claim
