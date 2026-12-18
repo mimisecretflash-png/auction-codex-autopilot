@@ -106,6 +106,7 @@ class HttpResult:
     status: int
     headers: Mapping[str, str]
     server_time: float  # epoch seconds from the response Date header
+    message: str = ""  # optional response body message, used only to recognise secondary limits
 
 
 @dataclass(frozen=True)
@@ -277,14 +278,24 @@ def evaluate_merge(policy: RepoPolicy, req: MergeRequest, pull: PullState,
     return why
 
 
-def _rate_limited(status: int, headers: Mapping[str, str]) -> bool:
-    return status == 429 or (status == 403 and ("retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"))
+def _is_secondary_limit_403(status: int, message: str) -> bool:
+    """Only an explicit GitHub secondary-limit message counts; a bare 403 is permission denial."""
+    return status == 403 and "secondary rate limit" in message.lower()
 
 
-def _rate_limit_not_before(headers: Mapping[str, str], server_time: float, attempts: int) -> float:
+def _rate_limited(status: int, headers: Mapping[str, str], message: str = "") -> bool:
+    return (status == 429
+            or (status == 403 and ("retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"))
+            or _is_secondary_limit_403(status, message))
+
+
+def _rate_limit_not_before(headers: Mapping[str, str], server_time: float, attempts: int,
+                           status: int = 0, message: str = "") -> float:
     if "retry-after" in headers:
         return server_time + float(headers["retry-after"])
-    if "x-ratelimit-reset" in headers:
+    # Primary reset applies only when quota is exhausted; a secondary limit with quota left must not use it.
+    secondary = _is_secondary_limit_403(status, message) and headers.get("x-ratelimit-remaining") != "0"
+    if "x-ratelimit-reset" in headers and not secondary:
         return float(headers["x-ratelimit-reset"])
     # Secondary limit with no explicit time: wait at least a minute, then back off exponentially.
     return server_time + SECONDARY_LIMIT_MIN_WAIT * 2 ** (attempts - 1)
@@ -403,11 +414,12 @@ def run_merge(store: IntentStore, port: GitHubPort, policy: RepoPolicy, req: Mer
     headers = _lower(result.headers)
     if 200 <= result.status < 300:
         return _finish_merge(store, port, req, key)
-    if _rate_limited(result.status, headers):
+    if _rate_limited(result.status, headers, result.message):
         attempts = row["rl_attempts"] + 1
         if attempts > RATE_LIMIT_MAX_ATTEMPTS:
             return _block(store, key, "rate-limit attempts exhausted")
-        wait_until = _rate_limit_not_before(headers, result.server_time, attempts)
+        wait_until = _rate_limit_not_before(headers, result.server_time, attempts,
+                                            result.status, result.message)
         store.update(key, RATE_LIMITED, rl_attempts=attempts, not_before=wait_until,
                      detail=f"HTTP {result.status} rate limited; server-time wait")
         return Step(WAIT, f"HTTP {result.status} rate limited", wait_until)

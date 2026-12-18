@@ -14,6 +14,7 @@ sys.modules[spec.name] = control
 spec.loader.exec_module(control)
 
 HEAD_A, HEAD_B, MERGE_SHA = "a" * 40, "b" * 40, "c" * 40
+SECONDARY_MSG = "You have exceeded a secondary rate limit. Please wait a few minutes before you try again."
 POLICY = control.RepoPolicy(full_name="owner/repo", repo_id=42,
                             reviewers={"security": "sec-bot", "acceptance": "acc-bot"},
                             trusted_ci_app_id=7001)
@@ -91,7 +92,8 @@ class FakeGitHub(control.GitHubPort):
             self._apply()
             return control.HttpResult(200, {}, self.clock)
         if kind == "http":
-            return control.HttpResult(behaviour[1], behaviour[2], self.clock)
+            message = behaviour[3] if len(behaviour) > 3 else ""
+            return control.HttpResult(behaviour[1], behaviour[2], self.clock, message)
         if kind == "http_after":  # applied, then a 502
             self._apply()
             return control.HttpResult(502, {}, self.clock)
@@ -274,6 +276,39 @@ class MergeEngineTests(unittest.TestCase):
         second = self.merge()
         self.assertEqual(second.status, control.WAIT)
         self.assertEqual(second.not_before - self.gh.clock, 120)
+
+    def test_secondary_limit_403_without_retry_after_is_rate_limited_not_forbidden(self):
+        # Quota remains, so the primary reset header must be ignored for this secondary limit.
+        headers = {"X-RateLimit-Remaining": "4990", "X-RateLimit-Reset": str(int(self.gh.clock + 3600))}
+        self.gh.script = [("http", 403, headers, SECONDARY_MSG)]
+        result = self.merge()
+        self.assertEqual(result.status, control.WAIT)
+        self.assertEqual(result.not_before - self.gh.clock, 60)
+        self.gh.clock += 60
+        self.assertEqual(self.merge().status, control.DONE)
+        self.assertEqual((self.gh.merge_calls, self.gh.applied), (2, 1))
+
+    def test_secondary_limit_403_backs_off_exponentially_with_minimum_60s(self):
+        headers = {"X-RateLimit-Remaining": "4990"}
+        self.gh.script = [("http", 403, headers, SECONDARY_MSG), ("http", 403, headers, SECONDARY_MSG)]
+        first = self.merge()
+        self.assertEqual(first.not_before - self.gh.clock, 60)
+        self.gh.clock = first.not_before
+        second = self.merge()
+        self.assertEqual(second.status, control.WAIT)
+        self.assertEqual(second.not_before - self.gh.clock, 120)
+
+    def test_403_with_quota_left_and_no_secondary_message_stays_permission_denial(self):
+        self.gh.script = [("http", 403, {"X-RateLimit-Remaining": "4990"}, "Resource not accessible")]
+        self.assertEqual(self.merge().status, control.FORBIDDEN)
+        self.gh.clock += 100000
+        self.assertEqual(self.merge().status, control.FORBIDDEN)
+        self.assertEqual(self.gh.merge_calls, 1)
+
+    def test_generic_rate_limit_message_without_secondary_wording_is_not_classified(self):
+        self.gh.script = [("http", 403, {"X-RateLimit-Remaining": "4990"}, "API rate limit exceeded")]
+        self.assertEqual(self.merge().status, control.FORBIDDEN)
+        self.assertEqual(self.gh.merge_calls, 1)
 
     def test_rate_limit_attempts_are_bounded(self):
         self.gh.script = [("http", 429, {"Retry-After": "1"})] * 6
