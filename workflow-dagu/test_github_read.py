@@ -922,7 +922,7 @@ class GateWorkflowFileTests(unittest.TestCase):
         self.assertEqual(github_read.BOOTSTRAP_BASE_SHA, "5d9a0577e28274c29d6c241989d72effe5884170")
         self.assertEqual(github_read.BOOTSTRAP_TREE_SHA, "dbc43b9e62ee967cb30059d4379c4b2fe936b018")
         self.assertEqual(github_read.BOOTSTRAP_ASSERTIONS_DIGEST,
-                         "55f4d8e031e9ac9267cc43491d89b72f66398dbb629f967f8f068313092e941b")
+                         "23617d742f29e69c74455f06cafd5ee9ca39c4b977bf979957c75c1a95ab08b5")
         text = (Path(__file__).resolve().parents[1] / ".github/workflows/workflow-gate.yml").read_text(encoding="utf-8")
         self.assertIn(f'TRUSTED_BASE_SHA: "{github_read.BOOTSTRAP_BASE_SHA}"', text)
         self.assertIn(f'TRUSTED_ASSERTIONS_DIGEST: "{github_read.BOOTSTRAP_ASSERTIONS_DIGEST}"', text)

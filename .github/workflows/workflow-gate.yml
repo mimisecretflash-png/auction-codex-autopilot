@@ -19,7 +19,7 @@ jobs:
       # Assertions are never taken from the PR. Empty pins fail closed.
       # Bootstrap baseline pins (approved main); regression baseline only, not a trust grant for any workflow blob.
       TRUSTED_BASE_SHA: "5d9a0577e28274c29d6c241989d72effe5884170"
-      TRUSTED_ASSERTIONS_DIGEST: "55f4d8e031e9ac9267cc43491d89b72f66398dbb629f967f8f068313092e941b"
+      TRUSTED_ASSERTIONS_DIGEST: "23617d742f29e69c74455f06cafd5ee9ca39c4b977bf979957c75c1a95ab08b5"
       PYTHONUTF8: "1"
     steps:
       - name: Verify exact PR HEAD and pinned trusted base

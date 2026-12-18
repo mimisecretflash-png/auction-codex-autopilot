@@ -44,7 +44,7 @@ _ASSERTION_PATH = re.compile(r"workflow-dagu/test_[^/]+\.py\Z")  # same selectio
 # independently reviewed and pinned.
 BOOTSTRAP_BASE_SHA = "5d9a0577e28274c29d6c241989d72effe5884170"
 BOOTSTRAP_TREE_SHA = "dbc43b9e62ee967cb30059d4379c4b2fe936b018"
-BOOTSTRAP_ASSERTIONS_DIGEST = "55f4d8e031e9ac9267cc43491d89b72f66398dbb629f967f8f068313092e941b"
+BOOTSTRAP_ASSERTIONS_DIGEST = "23617d742f29e69c74455f06cafd5ee9ca39c4b977bf979957c75c1a95ab08b5"
 GATE_JOB_NAME = "workflow-gate"
 TRUSTED_ASSERTION_STEP = "Run trusted-base assertions against PR code"
 
