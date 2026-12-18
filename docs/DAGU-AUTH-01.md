@@ -1,14 +1,13 @@
-# DAGU-AUTH-01 ? isolated approval adapter
+# DAGU-AUTH-01 ? offline approval contract
 Repository: mimisecretflash-png/auction-codex-autopilot (1498760238)
-Base: 24fc344fe3b281ccf3627df967949be85bfe7ea8
-Target: workflow/dagu-init-base-20261218
+Planning base: 24fc344fe3b281ccf3627df967949be85bfe7ea8. Card branch: workflow/dagu-auth-01-card. Target: workflow/dagu-init-base-20261218.
 ## 1. Goal
-Implement an isolated role-03 approval adapter, using the existing reviewer OAuth identity only inside the trusted controller. Preserve distinct security and acceptance evidence, exact HEAD, CI provenance and protection gates. No live queue or production deployment. Planning: GPT; implementation: Claude; independent acceptance: clean Codex session; next: role 03.
+Offline contract only: validate a proposed independent approval inside the existing role-03 single controller boundary. No new writer, real transport, credential access, deployment or business dispatch. Role 03 cannot originate independent review verdicts. Roles 10 and 11 provide separate evidence; fixed live mappings remain BLOCKED until verified. Planning GPT; implementation Claude; independent card/implementation acceptance clean separate session; next role 03.
 ## 2. Whitelist
-Implementation may add workflow-dagu/approval.py and workflow-dagu/test_approval.py only. Do not alter existing assertions, pipeline, protection, credentials or product files.
+After card approval and merge, role 03 records exact merged card SHA as implementation base and creates workflow/dagu-auth-01-impl. Only add workflow-dagu/approval.py and workflow-dagu/test_approval.py. No edits to existing tests, pipeline, permissions, product or credential files. No live adapter.
 ## 3. Preconditions
-Windows isolated worktree, Dagu 2.30.1, existing gh OAuth directory, Python, existing CI budget. Models receive no write credentials. Use injected fake transport in tests; no remote write in implementation. Fixed role identities must be verified before any real approval. Unknown results fail closed.
+Isolated Windows worktree, Python, Dagu 2.30.1. Tests use fake identities and fake transport only. Existing OAuth login david2026secret-svg was verified distinct from author mimisecretflash-png; this is context, not authorization to access credentials. Neither model nor candidate code may read OAuth directory or invoke gh. Role 03 alone pushes after local independent review; CI then runs on exact pushed HEAD.
 ## 4. Acceptance
-From repo root: python -m unittest discover -s workflow-dagu -p test_approval.py -v; python -m unittest discover -s workflow-dagu -v. Both exit 0. Tests must assert wrong repo/identity, author equality, stale HEAD, missing or duplicate role evidence, untrusted CI, absent protection, duplicate intent and unknown response deny writes; valid isolated fixture sends exactly one exact-head approval and verifies readback. Preserve existing tests. No live approval until separate same-head independent review and existing gates authorize it.
+python -m unittest discover -s workflow-dagu -p test_approval.py -v; python -m unittest discover -s workflow-dagu -v. Both exit 0. Assert wrong repo/identity, author equality, stale HEAD, missing/duplicate role evidence, untrusted CI, absent protection, wrong state/version and duplicate intent deny fake writes. Valid fixture requires REVIEW_PASS plus CI/protection gates; persist unique intent (repo/task/version/action/HEAD), single owner, fake execution, readback and persisted result. Unknown response blocks without retry; changed HEAD invalidates prior evidence. Test rate-limit refusal and minimum one-second write spacing using fake clock. Reuse existing ledger contracts; no second ledger or state machine.
 ## 5. Completion
-Exact whitelist diff, independent security and acceptance evidence, tests and CI on same HEAD, formal Slack readback. This card does not authorize deployment. First failure targeted repair; second consecutive independent failure stops under existing rules.
+Whitelist diff, independent security and acceptance evidence, local regression, same-head CI, formal Slack readback. First failure targeted repair; second consecutive independent failure stops. No live approval, merge adapter or scheduling authorization; actual deployment remains subject to existing gates.
