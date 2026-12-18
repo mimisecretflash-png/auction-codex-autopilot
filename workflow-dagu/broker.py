@@ -219,9 +219,19 @@ class WriteBroker:
                     continue
                 if final in originals:
                     data, mode = originals[final]
-                    with open(final, "wb") as handle:
-                        handle.write(data)
-                    os.chmod(final, mode)  # the swapped-in inode may carry a different mode
+                    # The swapped-in inode may be read-only, so restore through a fresh writable temp file.
+                    fd, restore_tmp = tempfile.mkstemp(dir=final.parent, prefix=".broker-", suffix=".tmp")
+                    try:
+                        with os.fdopen(fd, "wb") as handle:
+                            handle.write(data)
+                            handle.flush()
+                            os.fsync(handle.fileno())
+                        os.chmod(restore_tmp, mode)
+                        os.replace(restore_tmp, final)
+                    except BaseException:
+                        if os.path.lexists(restore_tmp):
+                            os.remove(restore_tmp)
+                        raise
                 else:
                     os.remove(final)
             except OSError:

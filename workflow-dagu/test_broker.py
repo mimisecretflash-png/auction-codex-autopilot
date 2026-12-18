@@ -275,6 +275,26 @@ class ModePreservationTests(BrokerTestCase):
         self.assertEqual((self.stage / "a.txt").read_bytes(), b"original a")
         self.assertEqual(stat.S_IMODE(os.stat(self.stage / "a.txt").st_mode), 0o640)
 
+    def test_read_only_file_is_restored_after_later_swap_fails(self):
+        os.chmod(self.stage / "a.txt", 0o444)
+        broker_obj = broker.WriteBroker(self.stage, ["a.txt", "docs/new.txt"])
+        before = snapshot(self.stage)
+        real_replace = os.replace
+        calls = []
+
+        def fail_second_swap(src, dst):
+            calls.append(dst)
+            if len(calls) == 2:
+                raise OSError("injected failure during swap")
+            return real_replace(src, dst)
+
+        with mock.patch.object(broker.os, "replace", side_effect=fail_second_swap):
+            with self.assertRaises(broker.BrokerCommitError) as ctx:
+                broker_obj.apply([("a.txt", b"new a"), ("docs/new.txt", b"new doc")])
+        self.assertEqual(ctx.exception.incomplete, [])
+        self.assertEqual(snapshot(self.stage), before)  # bytes restored, docs/ removed, no temp files
+        self.assertEqual(stat.S_IMODE(os.stat(self.stage / "a.txt").st_mode), 0o444)
+
 
 if __name__ == "__main__":
     unittest.main()
