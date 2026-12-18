@@ -11,37 +11,52 @@ spec.loader.exec_module(bridge)
 class ContractTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.db = bridge.connect(pathlib.Path(self.tmp.name) / "state.sqlite")
+        self.path = pathlib.Path(self.tmp.name) / "state.sqlite"
+        self.db = bridge.connect(self.path)
 
     def tearDown(self):
         self.db.close()
         self.tmp.cleanup()
 
-    def test_resume_and_dedup(self):
-        for action in ("claim", "implement", "review"):
-            bridge.advance(self.db, action)
-        self.assertEqual(bridge.advance(self.db, "implement"), "already_recorded")
-        bridge.advance(self.db, "merge", reviewed_head="a" * 40)
-        bridge.advance(self.db, "handoff")
-        bridge.advance(self.db, "next")
-        self.assertEqual(self.db.execute("SELECT phase FROM state WHERE id=2").fetchone()[0], "ready")
-        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM events").fetchone()[0], 6)
+    def evidence(self, head, verdict):
+        return {"head": head, "reviewer": "11-fixture", "verdict": verdict}
 
-    def test_gate_and_unknown_intent(self):
+    def test_repair_resume_and_next(self):
+        for action in ("claim", "implement"):
+            bridge.advance(self.db, action)
+        bridge.advance(self.db, "review", evidence=self.evidence(bridge.A, "CHANGES_REQUESTED"))
+        bridge.advance(self.db, "repair")
+        bridge.advance(self.db, "final_review", evidence=self.evidence(bridge.B, "PASS"))
+        for action in ("merge", "handoff", "next"):
+            bridge.advance(self.db, action)
+        self.assertEqual(bridge.advance(self.db, "merge"), "already_recorded")
+        self.assertEqual(bridge.advance(self.db, "claim", task=2), "claimed")
+
+    def test_reject_stale_or_self_review(self):
+        bridge.advance(self.db, "claim")
+        bridge.advance(self.db, "implement")
+        for e in (self.evidence(bridge.B, "PASS"), {"head": bridge.A, "reviewer": "03-fixture", "verdict": "PASS"}):
+            with self.assertRaises(ValueError):
+                bridge.advance(self.db, "review", evidence=e)
         with self.assertRaises(ValueError):
             bridge.advance(self.db, "merge")
-        bridge.advance(self.db, "claim")
-        with self.db:
-            self.db.execute("INSERT INTO intents VALUES (1, 'implement', ?)", ("a" * 40,))
-        with self.assertRaisesRegex(ValueError, "unresolved"):
-            bridge.advance(self.db, "implement")
 
-    def test_head_binding(self):
-        for action in ("claim", "implement", "review"):
+    def test_second_failure_blocks(self):
+        for action in ("claim", "implement"):
             bridge.advance(self.db, action)
+        bridge.advance(self.db, "review", evidence=self.evidence(bridge.A, "CHANGES_REQUESTED"))
+        bridge.advance(self.db, "repair")
+        self.assertEqual(bridge.advance(self.db, "final_review", evidence=self.evidence(bridge.B, "CHANGES_REQUESTED")), "blocked")
         with self.assertRaises(ValueError):
-            bridge.advance(self.db, "merge", reviewed_head="b" * 40)
-        self.assertEqual(self.db.execute("SELECT phase FROM state WHERE id=1").fetchone()[0], "reviewed")
+            bridge.advance(self.db, "merge")
+
+    def test_crash_leaves_intent(self):
+        with self.assertRaises(RuntimeError):
+            bridge.advance(self.db, "claim", crash=True)
+        self.db.close()
+        self.db = bridge.connect(self.path)
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            bridge.advance(self.db, "claim")
 
 
 if __name__ == "__main__":

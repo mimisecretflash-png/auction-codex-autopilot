@@ -1,3 +1,4 @@
+# OFFLINE FIXTURE ONLY. No remote writes or real approvals.
 type: graph
 working_dir: ..
 steps:
@@ -8,9 +9,15 @@ steps:
     run: python workflow-dagu/bridge.py implement
   - name: review
     depends: [implement]
-    run: python workflow-dagu/bridge.py review
-  - name: merge
+    run: python workflow-dagu/bridge.py review --evidence workflow-dagu/review-first.json
+  - name: repair
     depends: [review]
+    run: python workflow-dagu/bridge.py repair
+  - name: final_review
+    depends: [repair]
+    run: python workflow-dagu/bridge.py final_review --evidence workflow-dagu/review-final.json
+  - name: merge
+    depends: [final_review]
     run: python workflow-dagu/bridge.py merge
   - name: handoff
     depends: [merge]

@@ -1,6 +1,6 @@
-# Codex 全权接管｜无人值守全自动工程工作流 V1.4
+# Codex 全权接管｜无人值守全自动工程工作流 V1.5
 
-状态：V1.4 角色分工定稿（2026-12-16，运行待实测）。目标：在既定产品、安全、预算和审批边界内，实现需求、子任务、工程阶段、完整产品四层可恢复闭环。主控最小化：正常任务不调用主控，只有无法按冻结规则解决的复杂技术异常才按需唤醒。零常规人工审批不等于无安全门禁、零故障或无限模型额度。部署前按 docs/WORKFLOW-ACCEPTANCE.md 验证；不得为工作流反复创建真实 PR 或新增服务器。
+状态：V1.5 Dagu 迁移候选（2026-12-16，运行待实测）。目标：在既定产品、安全、预算和审批边界内，实现需求、子任务、工程阶段、完整产品四层可恢复闭环。主控最小化：正常任务不调用主控，只有无法按冻结规则解决的复杂技术异常才按需唤醒。零常规人工审批不等于无安全门禁、零故障或无限模型额度。部署前按 docs/WORKFLOW-ACCEPTANCE.md 验证；不得为工作流反复创建真实 PR 或新增服务器。
 
 ## 1. 产品及范围
 
@@ -107,9 +107,9 @@ GitHub 正式回执使用新仓真实 ID、任务、HEAD 和合法状态；不�
 
 责任闭环：需求遗漏由规划师与独立验收员负责；代码冲突由工程执行负责人负责；集成缺陷由测试工程师负责；审核误判由独立验收员通过固定 HEAD 和真实复跑防控；停滞由 Dagu＋Dot 恢复；复杂技术异常由主控按需裁定。确定性操作（事件、状态、文件路径/SHA、退出码、CI、证据结构、交接、心跳和恢复）全部优先由程序处理；模型仅承担需要理解、设计、开发、审核或推理的工作。全局线程上限、角色数量和四层责任闭环冻结，不继续增加角色、架构层或无关门禁。
 
-本次文档和隔离样例不是已部署的运行系统。按 docs/WORKFLOW-ACCEPTANCE.md 在隔离环境先验证既有 Codex CLI/SDK、Dagu、并发、权限、持久化、自动恢复、GitHub 防重复和 Slack 正式交接；通过后才授权新仓真实任务。不得使用未验证的配置项、绕过订阅或平台权限、为测试建立大量真实 PR。保留原 R1 AC01–18、G1–G5 及专项技术门禁，工作流自身验收不取代产品验收。72 小时稳定性为新工作流上线可靠性测试目标；不能替代原 R1 24 小时系统稳定性验收。未达成的项诚实标记未实测/受阻。
+本次为迁移候选，隔离样例不代表已部署的运行系统。按 docs/WORKFLOW-ACCEPTANCE.md 在隔离环境先验证既有 Codex CLI/SDK、Dagu、并发、权限、持久化、自动恢复、GitHub 防重复和 Slack 正式交接；通过后才授权新仓真实任务。不得使用未验证的配置项、绕过订阅或平台权限、为测试建立大量真实 PR。保留原 R1 AC01–18、G1–G5 及专项技术门禁，工作流自身验收不取代产品验收。72 小时稳定性为新工作流上线可靠性测试目标；不能替代原 R1 24 小时系统稳定性验收。未达成的项诚实标记未实测/受阻。
 
-官方能力与约束核对入口（部署时核实实际版本）：https://developers.openai.com/codex/cli/reference/ ，https://developers.openai.com/codex/subagents/ ，https://docs.crewai.com/en/concepts/flows ，https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api ，https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks 。
+官方能力与约束核对入口（部署时核实实际版本）：https://developers.openai.com/codex/cli/reference/ ，https://developers.openai.com/codex/subagents/ ，https://docs.dagu.sh/writing-workflows/ ，https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api ，https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks 。
 
 ## Dagu 迁移与切换
 
