@@ -1,4 +1,3 @@
-
 # 来源、迁移范围与初始状态
 
 源仓库：https://github.com/mimisecretflash-png/auction-site （私有）
@@ -11,4 +10,4 @@
 - 旧协作规范的正式来源：[源 WORKFLOW.md](https://github.com/mimisecretflash-png/auction-site/blob/1f4b9ffda18182f9800ea9bfd2c99efe005583f7/WORKFLOW.md)、[源 AGENTS.md](https://github.com/mimisecretflash-png/auction-site/blob/1f4b9ffda18182f9800ea9bfd2c99efe005583f7/AGENTS.md)、[源 HANDOFF.md](https://github.com/mimisecretflash-png/auction-site/blob/1f4b9ffda18182f9800ea9bfd2c99efe005583f7/docs/HANDOFF.md)。不复制为另一套执行规范；技术门禁、安全边界和产品验收保留，角色及路由由新根 WORKFLOW.md 统一。
 - 源 PR #42 最新已知可信检查点：HEAD 8dc6f4641ad29f8f2f259df9abc70eb512158a00；[独立对账](https://github.com/mimisecretflash-png/auction-site/pull/42#issuecomment-7758074634) 表明浏览器启动及页面渲染通过、原沙箱断言失败，E5 未通过，不能认定误判。此为历史引用，不在新仓执行旧卡、不重发、不得将未合并候选当作已验收基线。旧仓现行任务及权限不因建立新仓发生变化。
 - 源 R1 原 Word、全文和 UI 已归档；原历史 ZIP 未取得，原方案已记录受控收口。本次不伪造历史 ZIP，不声称复现源仓运行证据。
-- 新仓初始仅文档。无实际业务代码、无新调度器、无 CI/保护/权限配置验收、无真实运行，工作流 WF01–17 待验收。现有旧仓 GPT/Claude 交叉复核规则不因新仓创建而被解除。新仓采用用户要求的 Codex 全权 V1.5 迁移候选 角色方案：1 个按需主控、10 个专业角色，Dagu 唯一计划调度，工程执行负责人唯一受控远端写入。实际放行须满足 WORKFLOW.md 和平台规则。2026-12-16 本次仅更新分工与责任闭环；产品后续补充需求全量对账不在本次变更范围内，原产品文件与历史参考不改。
+- 新仓初始仅文档。现有 Dagu 隔离契约样例，不含真实业务调度入口；CI、保护、权限及真实运行仍按 WF01–17 验收。现有旧仓 GPT/Claude 交叉复核规则不因新仓创建而被解除。新仓采用用户要求的 Codex 全权 V1.5 迁移候选 角色方案：1 个按需主控、10 个专业角色，Dagu 唯一计划调度，工程执行负责人唯一受控远端写入。实际放行须满足 WORKFLOW.md 和平台规则。2026-12-16 本次仅更新分工与责任闭环；产品后续补充需求全量对账不在本次变更范围内，原产品文件与历史参考不改。

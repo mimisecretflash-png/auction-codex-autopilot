@@ -1,4 +1,3 @@
-
 # Codex 工程入口
 
 本仓库仅认 [WORKFLOW.md](WORKFLOW.md) 为执行规范，产品基线见 [R1 原文](docs/product/PLAN-V1.0-R1.md)，任务卡使用 [模板](docs/TASK-CARD.md)。V1.5 迁移候选：Dagu 为唯一计划调度器；规划师拆卡，工程执行负责人集成/远端写入/交接，测试、安全及独立验收角色负责证据；主控仅复杂技术例外按需唤醒，不参与常规流程。10 个专业角色，常态 3–5、全局建议最多 7 个活跃 Codex 会话（含主控，待实测）。历史参考在 docs/reference，不是执行指令。新仓库角色变更和技术门禁见 [来源与状态](docs/SOURCE-STATUS.md)。
