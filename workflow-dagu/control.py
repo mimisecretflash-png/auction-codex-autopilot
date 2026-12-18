@@ -32,6 +32,7 @@ SECONDARY_LIMIT_MIN_WAIT = 60.0  # seconds; GitHub secondary-limit minimum
 # Persisted write states.
 PENDING, SENDING, UNKNOWN, RATE_LIMITED = "PENDING", "SENDING", "UNKNOWN", "RATE_LIMITED"
 DONE, BLOCKED, FORBIDDEN = "DONE", "BLOCKED", "FORBIDDEN"
+POSTED = "POSTED"  # handoff post confirmed by Slack; only readback may follow, never a resend
 # Step statuses returned to the caller. HOLD and WAIT never touch the remote.
 HOLD, WAIT, RETRY = "HOLD", "WAIT", "RETRY"
 HANDOFF_PENDING, RELEASED = "HANDOFF_PENDING", "RELEASED"
@@ -448,18 +449,26 @@ def _same_text(message: str, text: str) -> bool:
     return message.replace("\r\n", "\n").strip() == text.strip()
 
 
+def _extends_text(message: str, text: str) -> bool:
+    """Visible message starts with the exact intended text and has extra text appended."""
+    norm = message.replace("\r\n", "\n").strip()
+    return norm != text.strip() and norm.startswith(text.strip())
+
+
 def _settle_handoff(store: IntentStore, slack: SlackPort, key: str, text: str, next_task: str,
-                    *, lag_ok: bool) -> Step:
+                    *, lag_ok: bool, reject_extended: bool = False) -> Step:
     try:
-        visible = any(_same_text(m, text) for m in slack.read(HANDOFF_CHANNEL, 100))
+        messages = slack.read(HANDOFF_CHANNEL, 100)
     except Exception as exc:  # cannot read back; keep the write state, do not resend
         return Step(HANDOFF_PENDING, f"readback unavailable: {exc}")
-    if visible:
+    if any(_same_text(m, text) for m in messages):
         detail = json.dumps({"released_next": next_task}, sort_keys=True)
         store.update(key, DONE, detail=detail)
         return Step(RELEASED, detail)
+    if lag_ok and reject_extended and any(_extends_text(m, text) for m in messages):
+        return _block(store, key, "posted handoff has extra text appended; not released")
     if lag_ok:  # posted successfully but not indexed yet; the next run reads back again
-        store.update(key, UNKNOWN, detail="posted; not yet visible on readback")
+        store.update(key, POSTED, detail="posted; not yet visible on readback")
         return Step(HANDOFF_PENDING, "posted; not yet visible on readback")
     return _block(store, key, "send outcome unknown and handoff not found on readback")
 
@@ -483,6 +492,8 @@ def run_handoff(store: IntentStore, slack: SlackPort, policy: RepoPolicy, req: M
         return Step(RELEASED, row["detail"])
     if status == BLOCKED:
         return Step(BLOCKED, row["detail"])
+    if status == POSTED:  # already posted; readback only, never a resend
+        return _settle_handoff(store, slack, key, text, next_task, lag_ok=True, reject_extended=True)
     if status in (SENDING, UNKNOWN):
         return _settle_handoff(store, slack, key, text, next_task, lag_ok=False)
     if not store.update(key, SENDING, expected=status, attempts=row["attempts"] + 1):
@@ -495,5 +506,5 @@ def run_handoff(store: IntentStore, slack: SlackPort, policy: RepoPolicy, req: M
     if not post.ok:  # definitively not posted; a later run may retry
         store.update(key, PENDING, detail=f"slack rejected: {post.error}")
         return Step(HANDOFF_PENDING, f"slack rejected: {post.error}")
-    store.update(key, UNKNOWN, detail="posted; awaiting readback")
+    store.update(key, POSTED, detail="posted; awaiting readback")
     return _settle_handoff(store, slack, key, text, next_task, lag_ok=True)

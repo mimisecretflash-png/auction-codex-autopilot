@@ -246,5 +246,35 @@ class CommitFailureTests(BrokerTestCase):
         self.assertEqual((self.stage / "a.txt").read_bytes(), b"original a")
 
 
+@unittest.skipUnless(os.name == "posix", "permission bits are only meaningful on POSIX")
+class ModePreservationTests(BrokerTestCase):
+    def setUp(self):
+        super().setUp()
+        os.chmod(self.stage / "a.txt", 0o640)
+
+    def test_staged_replacement_keeps_existing_mode(self):
+        self.broker.apply([("a.txt", b"new a")])
+        self.assertEqual((self.stage / "a.txt").read_bytes(), b"new a")
+        self.assertEqual(stat.S_IMODE(os.stat(self.stage / "a.txt").st_mode), 0o640)
+
+    def test_rollback_restores_existing_mode(self):
+        broker_obj = broker.WriteBroker(self.stage, ["a.txt", "docs/new.txt"])
+        real_replace = os.replace
+        calls = []
+
+        def fail_second_swap(src, dst):
+            calls.append(dst)
+            if len(calls) == 2:
+                raise OSError("injected failure during swap")
+            return real_replace(src, dst)
+
+        with mock.patch.object(broker.os, "replace", side_effect=fail_second_swap):
+            with self.assertRaises(broker.BrokerCommitError) as ctx:
+                broker_obj.apply([("a.txt", b"new a"), ("docs/new.txt", b"new doc")])
+        self.assertEqual(ctx.exception.incomplete, [])
+        self.assertEqual((self.stage / "a.txt").read_bytes(), b"original a")
+        self.assertEqual(stat.S_IMODE(os.stat(self.stage / "a.txt").st_mode), 0o640)
+
+
 if __name__ == "__main__":
     unittest.main()

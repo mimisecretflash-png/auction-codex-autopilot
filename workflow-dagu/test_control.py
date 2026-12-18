@@ -495,6 +495,17 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(self.handoff().status, control.RELEASED)
         self.assertEqual(self.slack.post_calls, 1)
 
+    def test_repeated_delayed_reads_stay_pending_without_repost(self):
+        self.merged()
+        self.slack.script = ["ok_lag"]
+        self.assertEqual(self.handoff().status, control.HANDOFF_PENDING)
+        self.assertEqual(self.handoff().status, control.HANDOFF_PENDING)
+        self.assertEqual(self.handoff().status, control.HANDOFF_PENDING)
+        self.assertEqual(self.slack.post_calls, 1)
+        self.slack.flush()
+        self.assertEqual(self.handoff().status, control.RELEASED)
+        self.assertEqual(self.slack.post_calls, 1)
+
     def test_readback_failure_keeps_next_card_held(self):
         self.merged()
         self.slack.read_fail = True

@@ -179,7 +179,7 @@ class WriteBroker:
 
     def _commit(self, plan: Dict[str, bytes]) -> None:
         staged: List[Tuple[str, Path]] = []  # (temp file, final path)
-        originals: Dict[Path, bytes] = {}  # final path -> previous bytes, for restore
+        originals: Dict[Path, Tuple[bytes, int]] = {}  # final path -> (previous bytes, previous mode), for restore
         created: List[Path] = []  # directories created by this write
         try:
             # Phase 1: stage every file. No target path is changed here.
@@ -195,7 +195,8 @@ class WriteBroker:
                     handle.flush()
                     os.fsync(handle.fileno())
                 if os.path.lexists(final):
-                    originals[final] = final.read_bytes()
+                    originals[final] = (final.read_bytes(), stat.S_IMODE(os.stat(final).st_mode))
+                    os.chmod(tmp, originals[final][1])  # mkstemp creates 0600; keep the existing mode on swap
             # Phase 2: swap in. Only this step changes target paths.
             for tmp, final in staged:
                 os.replace(tmp, final)
@@ -208,7 +209,7 @@ class WriteBroker:
             self._rollback(staged, originals, created)
             raise
 
-    def _rollback(self, staged: List[Tuple[str, Path]], originals: Dict[Path, bytes],
+    def _rollback(self, staged: List[Tuple[str, Path]], originals: Dict[Path, Tuple[bytes, int]],
                   created: List[Path]) -> List[str]:
         failed: List[str] = []
         for tmp, final in staged:
@@ -217,8 +218,10 @@ class WriteBroker:
                     os.remove(tmp)
                     continue
                 if final in originals:
+                    data, mode = originals[final]
                     with open(final, "wb") as handle:
-                        handle.write(originals[final])
+                        handle.write(data)
+                    os.chmod(final, mode)  # the swapped-in inode may carry a different mode
                 else:
                     os.remove(final)
             except OSError:
