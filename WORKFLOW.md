@@ -120,3 +120,9 @@ GitHub 正式回执使用新仓真实 ID、任务、HEAD 和合法状态；不�
 - 仅在同版独立审核、可信 CI、分支保护和合并前读回全部满足时，由原受控写入口合并。合并结果及 Slack 四行交接读回后释放下一卡。未知结果先读回，连续两次验收失败按原规则熔断。
 
 隔离样例使用显式 --fixture 和固定本地状态路径。首审通过跳过返修；返修后重新记录安全与独立验收的同版证据。中断后仅在本地模拟状态和事件证实操作未提交时允许重试；真实远端意图必须先读回 GitHub/Slack，无法确认则保持阻塞。样例不提供真实合并授权。
+
+
+### Handoff routing decision (2026-12-19)
+- Dagu reads GitHub handoffs as the sole dispatch source. Dot reads Slack for supervision and wake-up only; it must not dispatch duplicate tasks.
+- Existing GPT/Claude Slack connectors send and read back the formal four-line handoff. The trusted controller records the verified receipt against repository, task and exact HEAD in GitHub. Dagu does not require a separate Slack connection. Unknown or missing receipts remain HANDOFF_PENDING; all existing gates remain unchanged.
+- WF17 72-hour acceptance is deferred by owner direction for this round only; not recorded as PASS. Product stability requirements remain unchanged.
