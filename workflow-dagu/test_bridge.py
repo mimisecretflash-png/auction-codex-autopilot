@@ -55,6 +55,14 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bridge.advance(self.db, "merge", scenario="pass")
 
+    def test_old_head_reviews_cannot_merge_repaired_head(self):
+        self.start("pass")
+        # Simulate a new candidate while retaining only the old reviews.
+        with self.db:
+            self.db.execute("UPDATE tasks SET head=? WHERE id=1", (bridge.B,))
+        with self.assertRaisesRegex(ValueError, "both same-head reviews required"):
+            bridge.advance(self.db, "merge")
+
     def test_crash_reconcile_and_resume(self):
         with self.assertRaises(RuntimeError):
             bridge.advance(self.db, "claim", crash=True)

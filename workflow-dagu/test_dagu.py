@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent
 DAGU = os.environ.get("DAGU_BIN") or shutil.which("dagu")
 
 
-@unittest.skipUnless(DAGU, "Dagu executable not available")
 class DaguRoutingTests(unittest.TestCase):
     def test_routes(self):
+        self.assertTrue(DAGU, "Dagu executable is required for routing acceptance")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture = root / "workflow-dagu"
