@@ -1,0 +1,23 @@
+type: graph
+working_dir: ..
+steps:
+  - name: claim
+    run: python workflow-dagu/bridge.py claim
+  - name: implement
+    depends: [claim]
+    run: python workflow-dagu/bridge.py implement
+  - name: review
+    depends: [implement]
+    run: python workflow-dagu/bridge.py review
+  - name: merge
+    depends: [review]
+    run: python workflow-dagu/bridge.py merge
+  - name: handoff
+    depends: [merge]
+    run: python workflow-dagu/bridge.py handoff
+  - name: next
+    depends: [handoff]
+    run: python workflow-dagu/bridge.py next
+  - name: claim_next
+    depends: [next]
+    run: python workflow-dagu/bridge.py claim --task 2
