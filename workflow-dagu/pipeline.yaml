@@ -25,9 +25,11 @@ steps:
         reviewed: [direct]
         changes_requested: [repair]
   - id: direct
+    depends: route
     continue_on: skipped
     run: python workflow-dagu/bridge.py --fixture check
   - id: repair
+    depends: route
     run: python workflow-dagu/bridge.py --fixture repair
   - id: final_review
     continue_on: skipped
