@@ -17,7 +17,9 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       PYTHONUTF8: "1"
     steps:
-      - name: Verify exact public PR HEAD
+      - name: Verify exact PR HEAD
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -25,7 +27,10 @@ jobs:
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$PR_NUMBER" =~ ^[0-9]+$ ]]
           git init -q "$RUNNER_TEMP/source"
           cd "$RUNNER_TEMP/source"
-          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          echo "::add-mask::$AUTH_HEADER"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
+          unset AUTH_HEADER GITHUB_TOKEN
           [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
           git checkout --detach -q FETCH_HEAD
           echo "Verified PR HEAD: $(git rev-parse HEAD)"
