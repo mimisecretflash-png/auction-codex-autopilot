@@ -1,7 +1,7 @@
 name: workflow-gate
 on:
   pull_request:
-    branches: [main]
+    branches: [main, workflow/dagu-init-base-20261218]
     types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
@@ -15,9 +15,14 @@ jobs:
     env:
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
+      # Controller-pinned trusted base revision and digest of the assertions read from it.
+      # Assertions are never taken from the PR. Empty pins fail closed.
+      # Bootstrap baseline pins (approved main); regression baseline only, not a trust grant for any workflow blob.
+      TRUSTED_BASE_SHA: "5d9a0577e28274c29d6c241989d72effe5884170"
+      TRUSTED_ASSERTIONS_DIGEST: "23617d742f29e69c74455f06cafd5ee9ca39c4b977bf979957c75c1a95ab08b5"
       PYTHONUTF8: "1"
     steps:
-      - name: Verify exact PR HEAD
+      - name: Verify exact PR HEAD and pinned trusted base
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -25,15 +30,20 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == "mimisecretflash-png/auction-codex-autopilot" ]]
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          [[ "$TRUSTED_BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::trusted base revision is not pinned; failing closed"; exit 1; }
+          [[ "$TRUSTED_ASSERTIONS_DIGEST" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::assertion digest is not pinned; failing closed"; exit 1; }
           git init -q "$RUNNER_TEMP/source"
           cd "$RUNNER_TEMP/source"
           AUTH_HEADER="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
           echo "::add-mask::$AUTH_HEADER"
           git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "refs/pull/$PR_NUMBER/head"
-          unset AUTH_HEADER GITHUB_TOKEN
           [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]
           git checkout --detach -q FETCH_HEAD
           echo "Verified PR HEAD: $(git rev-parse HEAD)"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH_HEADER" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$TRUSTED_BASE_SHA"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$TRUSTED_BASE_SHA" ]]
+          echo "Fetched pinned trusted base: $TRUSTED_BASE_SHA"
+          unset AUTH_HEADER GITHUB_TOKEN
       - name: Install pinned Dagu
         shell: bash
         run: |
@@ -55,7 +65,45 @@ jobs:
           ln -s "$(command -v python3)" "$RUNNER_TEMP/bin/python"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/bin/dagu" version
-      - name: Run existing Dagu contract tests
+      - name: Run trusted-base assertions against PR code
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/source"
+          echo "Run identity: run_id=$GITHUB_RUN_ID workflow_blob=$(git rev-parse HEAD:.github/workflows/workflow-gate.yml) trusted_base=$TRUSTED_BASE_SHA"
+          # Assertion set = top-level test_*.py files in the pinned trusted base, digested as "path sha256(content)" lines.
+          mapfile -t TESTS < <(git ls-tree -r --name-only "$TRUSTED_BASE_SHA" | grep -E '^workflow-dagu/test_[^/]+\.py$')
+          [[ ${#TESTS[@]} -gt 0 ]] || { echo "::error::no trusted assertions at pinned base; failing closed"; exit 1; }
+          python3 -I - "$TRUSTED_BASE_SHA" "${TESTS[@]}" > "$RUNNER_TEMP/assertions.digest" <<'PY'
+          import hashlib
+          import subprocess
+          import sys
+
+          base, paths = sys.argv[1], sys.argv[2:]
+          manifest = hashlib.sha256()
+          for path in paths:
+              data = subprocess.run(["git", "cat-file", "blob", f"{base}:{path}"], check=True, capture_output=True).stdout
+              manifest.update(f"{path} {hashlib.sha256(data).hexdigest()}\n".encode())
+          print(manifest.hexdigest())
+          PY
+          DIGEST="$(cat "$RUNNER_TEMP/assertions.digest")"
+          [[ "$DIGEST" == "$TRUSTED_ASSERTIONS_DIGEST" ]] || { echo "::error::assertion digest $DIGEST does not match pin; failing closed"; exit 1; }
+          # PR code is under test; PR-supplied test files are excluded and the trusted ones are copied in.
+          UNDER_TEST="$RUNNER_TEMP/under-test"
+          rm -rf "$UNDER_TEST"
+          mkdir -p "$UNDER_TEST/workflow-dagu"
+          find workflow-dagu -maxdepth 1 -type f \( -name '*.py' -o -name '*.yaml' \) ! -name 'test_*.py' -exec cp {} "$UNDER_TEST/workflow-dagu/" \;
+          for path in "${TESTS[@]}"; do
+            git cat-file blob "$TRUSTED_BASE_SHA:$path" > "$UNDER_TEST/$path"
+          done
+          cd "$UNDER_TEST"
+          export DAGU_BIN="$RUNNER_TEMP/bin/dagu"
+          export DAGU_HOME="$RUNNER_TEMP/dagu-home"
+          python3 -I -X utf8 -m unittest discover -s workflow-dagu -v 2>&1 | tee "$RUNNER_TEMP/trusted-assertions.log"
+          grep -qE '^OK( \(.*\))?$' "$RUNNER_TEMP/trusted-assertions.log" || { echo "::error::trusted assertions did not report OK; failing closed"; exit 1; }
+          grep -qE '^Ran [1-9][0-9]* tests? in ' "$RUNNER_TEMP/trusted-assertions.log"
+          echo "Trusted assertions passed against PR code: digest=$DIGEST base=$TRUSTED_BASE_SHA"
+      - name: Run PR-supplied supplemental checks
         shell: bash
         run: |
           set -euo pipefail
@@ -64,4 +112,5 @@ jobs:
           export DAGU_HOME="$RUNNER_TEMP/dagu-home"
           "$DAGU_BIN" validate workflow-dagu/pipeline.yaml
           python3 -m unittest discover -s workflow-dagu -v
+          echo "Supplemental only: PR-supplied tests never establish trust."
           echo "Offline contract only; live scheduling remains disabled."
