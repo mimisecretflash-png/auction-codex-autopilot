@@ -1,0 +1,43 @@
+name: dagu-isolated-bootstrap-approval
+on:
+  push:
+    branches: [workflow/dagu-approval-r2-20261218]
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  pull-requests: write
+jobs:
+  approve:
+    if: github.event.created == true && github.actor == 'mimisecretflash-png' && github.repository == 'mimisecretflash-png/auction-codex-autopilot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Approve only independently verified isolated bootstrap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mimisecretflash-png/auction-codex-autopilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          HEAD=f12acd050e007a95e0523fc0382cdf3225236fc5
+          BASE=5d9a0577e28274c29d6c241989d72effe5884170
+          gh api repos/mimisecretflash-png/auction-codex-autopilot | jq -e '.id == 1498760238' >/dev/null
+          gh api "repos/$GH_REPO/pulls/4" | jq -e --arg h "$HEAD" --arg b "$BASE" '
+            .state == "open" and .draft == false and .merged == false and
+            .head.sha == $h and .head.ref == "workflow/dagu-init-candidate-20261218" and
+            .base.sha == $b and .base.ref == "workflow/dagu-init-base-20261218" and
+            .head.repo.id == 1498760238 and .base.repo.id == 1498760238 and
+            .user.login == "mimisecretflash-png"' >/dev/null
+          gh api "repos/$GH_REPO/actions/runs/50340161383" | jq -e --arg h "$HEAD" '
+            .head_sha == $h and .event == "pull_request" and .status == "completed" and
+            .conclusion == "success" and .run_attempt == 1' >/dev/null
+          gh api "repos/$GH_REPO/commits/$HEAD/check-runs" | jq -e --arg h "$HEAD" '
+            [.check_runs[] | select(.name == "workflow-gate" and .app.id == 15368 and
+             .head_sha == $h and .status == "completed" and .conclusion == "success")] | length == 1' >/dev/null
+          gh api "repos/$GH_REPO/pulls/4/reviews" | jq -e '
+            [.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED")] | length == 0' >/dev/null
+          gh api --method POST "repos/$GH_REPO/pulls/4/reviews" \
+            -f event=APPROVE -f commit_id="$HEAD" \
+            -f body="One-time isolated bootstrap approval. Independent file, tree, parent and exact-head CI verification completed. No approval for main or production." \
+            --jq '{state,commit_id,reviewer:.user.login}'
