@@ -7,3 +7,4 @@ tests/s06.test.mjs
 tests/s07.test.mjs
 tests/s08.test.mjs
 tests/s09.test.mjs
+tests/s10.test.mjs
