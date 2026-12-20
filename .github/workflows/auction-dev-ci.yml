@@ -1,0 +1,103 @@
+# Local draft only: review and verify publishing trust before installing.
+name: auction-dev-ci
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  push:
+    branches: [dev]
+permissions: {}
+jobs:
+  auction-dev-frozen-r1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Read exact repository Git objects; never execute candidate code
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -S -B - <<'PY'
+          import hashlib,json,os,re,subprocess,sys,tempfile
+          REPO="mimisecretflash-png/auction-codex-autopilot"
+          ID=1498760238
+          BASELINE="5d9a0577e28274c29d6c241989d72effe5884170"
+          PATH=".github/workflows/auction-dev-ci.yml"
+          DEV="refs/heads/dev"
+          PINS={"docs/product/ACCEPTANCE.md":[3576,"92a92fd65e84e8b3054512344a548f8c0ff8900d7431d8340ee2233dba8d4075","5727f2c35d4e2a00a8cb2db11010b68c1da3675a"],"docs/product/PLAN-V1.0-R1.md":[3117,"51be3ae9f53e902b931a3b29d1d8199ede3ad4fd0b5eba564a5bc1499d6c4721","813647f79453f7c5310ea659bf709267b76cc8c7"],"docs/product/R1-SPEC-01.txt":[10960,"0bba086d282f7ddcefc97a4a176985d958b205e124d8b8291ec44d6459f09cf8","1be31bbd4d672788ca1c7ed582c6f2098380861c"],"docs/product/R1-SPEC-02.txt":[12848,"7ae21dd7bdfc3645b51876602be69b61396727d4852716892e3968d358e51a30","237d9b2f0d64348f89c9af2c1a0ef464548e1247"],"docs/product/R1-SPEC-03.txt":[11574,"fb6cf9a3473a32359a0c7ba5dff81ccae385409f6b9c6c7a4a559a11b2cf61b6","193a633ca16a9e108b554479359881401de15bc3"],"docs/product/R1-SPEC-04.txt":[11808,"dacbc101d09a7fd2621d9be5913762d8f1127072ca50c9de52fb6f75ebf8f451","dcd64dd5d6eab650e46b4149b910ae86339d4ea1"],"docs/product/R1-SPEC.docx":[61675,"63c22a72b94577b58315f80711a5b9a8e6bd3ac4e0396ff62e7287cf6628fdc9","31f5034bb5e5246cafb3fe802b473c643f5de8cd"],"docs/product/R1-UI-S01.html":[157903,"883e63c2b2284363d0e301646270add35d87b560798e0c25c9616cb102409bcb","d002fb095c26d09ff019d94059e9f6fc42f5054c"],"docs/product/R1-UI.html":[31540,"a916090bbb799fc64c977caeefdb22d6a49aee1fa629809d5a2ca1c265a19f40","ea433fa25e01cec4dbfa43808b23cae864693f08"],"docs/product/REQUIREMENTS.md":[3473,"8454c1cdb487dd309691d211609f02cdd3fc65908f35eda15d01a049d4264846","855ca7c615d23245a9b136ff29e32aff2a74a66b"]}
+          
+          def require(ok):
+              if not ok:
+                  raise ValueError("missing or mismatched trusted event/version/frozen input")
+          
+          def sha(s):
+              return isinstance(s,str) and re.fullmatch(r"[a-f0-9]{40}",s) and s!="0"*40
+          
+          def identify(env,event):
+              repo=event["repository"]; kind=env["GITHUB_EVENT_NAME"]
+              workflow=env["GITHUB_WORKFLOW_REF"]
+              require(repo["id"]==ID and repo["full_name"]==REPO and repo["private"] is False)
+              require(env["GITHUB_REPOSITORY"]==REPO and env["GITHUB_REPOSITORY_ID"]==str(ID))
+              require(workflow.startswith(REPO+"/"+PATH+"@") and sha(env["GITHUB_WORKFLOW_SHA"]))
+              require(all(re.fullmatch(r"[1-9][0-9]*", env[k]) for k in ("GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","GITHUB_ACTOR_ID")))
+              if kind=="pull_request":
+                  pr=event["pull_request"]; base,head=pr["base"],pr["head"]; num=event["number"]
+                  require(type(num) is int and num>0 and event["action"] in {"opened","reopened","synchronize","edited","ready_for_review"})
+                  require(all(x["repo"]["id"]==ID and x["repo"]["full_name"]==REPO for x in (base,head)))
+                  require(base["ref"]=="dev" and sha(base["sha"]) and sha(head["sha"]))
+                  require(env["GITHUB_REF"]==f"refs/pull/{num}/merge" and sha(env["GITHUB_SHA"]) and not pr["draft"])
+                  return "pr",num,base["sha"],head["sha"],f"refs/pull/{num}/head"
+              require(kind=="push" and env["GITHUB_REF"]==event["ref"]==DEV and env["GITHUB_REF_PROTECTED"]=="true")
+              require(all(event.get(k) is False for k in ("created","deleted","forced")))
+              require(sha(event["before"]) and sha(event["after"]) and event["before"]!=event["after"])
+              require(event["after"]==env["GITHUB_SHA"]==env["GITHUB_WORKFLOW_SHA"])
+              return "push",None,event["before"],event["after"],DEV
+          
+          def frozen(git,rev,pins=PINS):
+              objects={}
+              for row in git("ls-tree","-r","-z",rev,"--","docs/product").split(b"\x00"):
+                  if row:
+                      fields,path=row.split(b"\t",1)
+                      objects[path.decode("utf-8")]=fields.decode("ascii").split()
+              require(set(objects)==set(pins) and bool(pins))
+              for path,(size,digest,oid) in pins.items():
+                  require(objects[path]==["100644","blob",oid])
+                  require(int(git("cat-file","-s",oid))==size)
+                  require(hashlib.sha256(git("cat-file","blob",oid)).hexdigest()==digest)
+          
+          def main(env):
+              with open(env["GITHUB_EVENT_PATH"],encoding="utf-8") as f:
+                  kind,num,base,head,remote_ref=identify(env,json.load(f))
+              with tempfile.TemporaryDirectory(prefix="auction-git-objects-") as directory:
+                  # Public GitHub object reads only. No checkout, credential helper, Git LFS,
+                  # submodules, artifact execution, cache, workflow commands built from payload, or network writes.
+                  clean={"PATH":os.defpath,"HOME":directory,"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":os.devnull,"GIT_TERMINAL_PROMPT":"0","LANG":"C.UTF-8"}
+                  def git(*args):
+                      return subprocess.check_output(["git","-c","protocol.file.allow=never","-c","credential.helper=",*args],cwd=directory,env=clean,stderr=subprocess.DEVNULL)
+                  git("init","--bare","--template=")
+                  git("fetch","--quiet","--no-tags","--no-recurse-submodules","--depth=1",f"https://github.com/{REPO}.git",f"+{remote_ref}:refs/verification/input","+refs/heads/dev:refs/verification/base")
+                  require(git("rev-parse","refs/verification/input").decode("ascii").strip()==head)
+                  fetched_dev=git("rev-parse","refs/verification/base").decode("ascii").strip()
+                  require(fetched_dev==(base if kind=="pr" else head))
+                  frozen(git,head)
+              # Safe finite identifiers only; not an attestation, approval, regression PASS or Dagu trigger.
+              print(json.dumps({"result":"FROZEN_R1_INTEGRITY_ONLY","kind":kind,"repo_id":ID,"pr":num,"base_or_before":base,"tested_sha":head,"workflow_version":env["GITHUB_WORKFLOW_SHA"],"run_id":int(env["GITHUB_RUN_ID"]),"attempt":int(env["GITHUB_RUN_ATTEMPT"]),"actor_id":int(env["GITHUB_ACTOR_ID"]),"frozen_inputs":len(PINS),"business_gate":"HOLD","dagu_release":False},sort_keys=True))
+          
+          if __name__=="__main__":
+              try:
+                  main(os.environ)
+              except (KeyError,TypeError,OSError,ValueError,subprocess.SubprocessError):
+                  print("HOLD_INVALID_SCOPE_OR_FROZEN_INPUTS")
+                  sys.exit(2)
+          PY
+  auction-dev-business-gate:
+    # Intentionally red even if dispatch is attempted while business asserts are absent.
+    runs-on: ubuntu-24.04
+    needs: auction-dev-frozen-r1
+    if: always()
+    timeout-minutes: 1
+    steps:
+      - name: Fail closed until 09 provides vetted, runnable business assertions
+        shell: bash
+        run: |
+          printf '%s\n' HOLD_NO_FROZEN_EXECUTABLE_BUSINESS_ASSERTIONS
+          exit 2
