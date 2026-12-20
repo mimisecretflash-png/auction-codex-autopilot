@@ -1,1 +1,2 @@
 tests/s01.test.mjs
+tests/s02.test.mjs
