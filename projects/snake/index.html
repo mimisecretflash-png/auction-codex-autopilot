@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glowtail 夜光灵蛇</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Glowtail <span>夜光灵蛇</span></h1>
+  </header>
+  <main class="layout">
+    <section class="stage">
+      <canvas id="board" width="400" height="400" aria-label="游戏画布"></canvas>
+    </section>
+    <aside class="panel">
+      <div class="scores">
+        <div class="score-box">
+          <span class="label">分数</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="score-box">
+          <span class="label">最高分</span>
+          <strong id="best">0</strong>
+        </div>
+      </div>
+      <p id="status" class="status" role="status">准备就绪</p>
+      <div class="actions">
+        <button id="start-btn" class="btn primary" type="button">开始</button>
+        <button id="pause-btn" class="btn" type="button" disabled>暂停</button>
+      </div>
+      <section class="board-section">
+        <h2>本局排行</h2>
+        <ol id="leaderboard" class="leaderboard">
+          <li class="empty">暂无记录</li>
+        </ol>
+      </section>
+      <p class="hint">方向键 / WASD 转向 · 空格暂停</p>
+    </aside>
+  </main>
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>
