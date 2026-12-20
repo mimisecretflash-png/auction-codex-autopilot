@@ -1,0 +1,152 @@
+[
+  {
+    "id": "S01",
+    "title": "架构与测试框架",
+    "detail": "创建 `package.json`，设置 `\"type\":\"module\"`，并将 `scripts.test` 设为 `node --test tests/`。创建 `src/` 目录。更新 `README.md` 说明模块划分，内容须含“架构”二字。验收通过 `tests/s01.test.mjs`。",
+    "deps": [],
+    "files": [
+      "package.json",
+      "src/",
+      "README.md"
+    ],
+    "tests": [
+      "tests/s01.test.mjs"
+    ]
+  },
+  {
+    "id": "S02",
+    "title": "核心游戏引擎",
+    "detail": "实现 `src/engine.js`，提供纯函数游戏逻辑，并支持注入随机种子。导出 `createGame({cols,rows,seed})`、`step(state)`、`changeDirection(state,dir)` 和 `createRng(seed)`。验收通过 `tests/s02.test.mjs`。",
+    "deps": [
+      "S01"
+    ],
+    "files": [
+      "src/engine.js"
+    ],
+    "tests": [
+      "tests/s02.test.mjs"
+    ]
+  },
+  {
+    "id": "S03",
+    "title": "商业级 UI",
+    "detail": "实现 `index.html`、`styles.css` 和 `src/ui.js`，呈现深色夜光风格界面。页面须包含 `#board` 画布、`#score`、`#best`、`#start-btn`、`#pause-btn` 和 `#leaderboard`，标题含 Glowtail，并带有 `width=device-width` 的 viewport meta。脚本加载完成后设置 `document.body.dataset.ready = \"1\"`。验收通过 `tests/s03.test.mjs`。",
+    "deps": [
+      "S01"
+    ],
+    "files": [
+      "index.html",
+      "styles.css",
+      "src/ui.js"
+    ],
+    "tests": [
+      "tests/s03.test.mjs"
+    ]
+  },
+  {
+    "id": "S04",
+    "title": "手机触控适配",
+    "detail": "只修改 `src/input.js`，导出 `detectSwipe(start,end,threshold)` 和 `keyToDirection(key)`。`ui.js` 的接入由 S03 负责，本卡不修改其他文件。验收通过 `tests/s04.test.mjs`。",
+    "deps": [],
+    "files": [
+      "src/input.js"
+    ],
+    "tests": [
+      "tests/s04.test.mjs"
+    ]
+  },
+  {
+    "id": "S05",
+    "title": "难度、障碍物、道具",
+    "detail": "实现 `src/levels.js`，导出 `speedForLevel`、`levelForScore`、`createObstacles(level,cols,rows,seed)` 和 `POWERUPS`。扩展 `createGame` 以接受障碍物，并使蛇撞到障碍物时死亡。验收通过 `tests/s05.test.mjs`。",
+    "deps": [
+      "S02"
+    ],
+    "files": [
+      "src/levels.js",
+      "src/engine.js"
+    ],
+    "tests": [
+      "tests/s05.test.mjs"
+    ]
+  },
+  {
+    "id": "S06",
+    "title": "排行榜与存档",
+    "detail": "实现 `src/storage.js`，导出 `addScore(storage,name,score)`、`getLeaderboard(storage)`、`saveGame(storage,state)` 和 `loadGame(storage)`。`storage` 须兼容提供 `getItem`、`setItem` 的 localStorage 接口。验收通过 `tests/s06.test.mjs`。",
+    "deps": [],
+    "files": [
+      "src/storage.js"
+    ],
+    "tests": [
+      "tests/s06.test.mjs"
+    ]
+  },
+  {
+    "id": "S07",
+    "title": "音效、动画、性能",
+    "detail": "实现 `src/audio.js` 并导出 `createAudio(ctxFactory)`；无 AudioContext 时须静音降级。实现 `src/anim.js` 并导出 `easeOutCubic(t)`。引擎运行 10000 步须在 1.5 秒内完成。验收通过 `tests/s07.test.mjs`。",
+    "deps": [
+      "S02"
+    ],
+    "files": [
+      "src/audio.js",
+      "src/anim.js"
+    ],
+    "tests": [
+      "tests/s07.test.mjs"
+    ]
+  },
+  {
+    "id": "S08",
+    "title": "浏览器自动化测试",
+    "detail": "在真实无头浏览器中加载 `index.html`。验收检查 DOM 出现 `data-ready=\"1\"`、`#board` 画布以及初始分数 0。测试文件为 `tests/s08.test.mjs`。",
+    "deps": [
+      "S03"
+    ],
+    "files": [
+      "index.html",
+      "src/ui.js"
+    ],
+    "tests": [
+      "tests/s08.test.mjs"
+    ]
+  },
+  {
+    "id": "S09",
+    "title": "全量回归",
+    "detail": "运行全部冻结测试并使其一起通过。更新 `README.md`，增加“测试”一节。验收通过 `tests/s09.test.mjs`。",
+    "deps": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08"
+    ],
+    "files": [
+      "README.md"
+    ],
+    "tests": [
+      "tests/s09.test.mjs"
+    ]
+  },
+  {
+    "id": "S10",
+    "title": "打包交付",
+    "detail": "实现 `scripts/package.mjs`，生成 `dist/glowtail.zip`，压缩包须包含 `index.html`、`styles.css` 和 `src/engine.js`。生成 `dist/RELEASE.md`，写明版本与运行方法。验收通过 `tests/s10.test.mjs`。",
+    "deps": [
+      "S03",
+      "S02"
+    ],
+    "files": [
+      "scripts/package.mjs",
+      "dist/RELEASE.md"
+    ],
+    "tests": [
+      "tests/s10.test.mjs"
+    ]
+  }
+]

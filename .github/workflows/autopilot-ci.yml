@@ -1,0 +1,31 @@
+name: autopilot-project-ci
+on:
+  pull_request:
+    branches: [main]   # no path filter: it is a required check, so it must report on every PR
+permissions:
+  contents: read
+jobs:
+  frozen-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the frozen tests the controller lists as accepted so far
+        shell: bash
+        run: |
+          set -euo pipefail
+          export BROWSER="$(command -v google-chrome || command -v chromium || true)"
+          ran=0
+          for m in projects/*/.autopilot/accepted-tests.txt; do
+            [[ -f "$m" ]] || continue
+            d="$(dirname "$(dirname "$m")")"
+            mapfile -t files < <(grep -E '^tests/[A-Za-z0-9_.-]+\.test\.mjs$' "$m" || true)
+            [[ ${#files[@]} -gt 0 ]] || continue
+            echo "== $d: ${files[*]}"
+            (cd "$d" && node --test --test-reporter=spec "${files[@]}")
+            ran=1
+          done
+          [[ $ran == 1 ]] || echo "No accepted-tests manifest yet (bootstrap): nothing to run."
