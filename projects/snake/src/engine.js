@@ -25,8 +25,8 @@ export function createRng(seed) {
   };
 }
 
-function placeFood(snake, cols, rows, rng) {
-  const occupied = new Set(snake.map(p => p.y * cols + p.x));
+function placeFood(blocked, cols, rows, rng) {
+  const occupied = new Set(blocked.map(p => p.y * cols + p.x));
   const free = [];
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
@@ -52,7 +52,7 @@ function rngFrom(state) {
   };
 }
 
-export function createGame({ cols = 20, rows = 20, seed = 1 } = {}) {
+export function createGame({ cols = 20, rows = 20, seed = 1, obstacles = [] } = {}) {
   const cx = Math.floor(cols / 2);
   const cy = Math.floor(rows / 2);
   const snake = [
@@ -61,11 +61,12 @@ export function createGame({ cols = 20, rows = 20, seed = 1 } = {}) {
     { x: cx - 2, y: cy },
   ];
   const rng = rngFrom(Number(seed) | 0);
-  const food = placeFood(snake, cols, rows, rng);
+  const food = placeFood([...snake, ...obstacles], cols, rows, rng);
   return {
     cols,
     rows,
     snake,
+    obstacles,
     dir: 'right',
     food,
     score: 0,
@@ -90,7 +91,8 @@ export function step(state) {
   // 未进食时尾巴会同步移开，因此尾格不算碰撞。
   const body = ate ? state.snake : state.snake.slice(0, -1);
   const hitSelf = body.some(p => p.x === head.x && p.y === head.y);
-  if (outOfBounds || hitSelf) {
+  const hitObstacle = (state.obstacles || []).some(p => p.x === head.x && p.y === head.y);
+  if (outOfBounds || hitSelf || hitObstacle) {
     return { ...state, alive: false };
   }
 
@@ -100,6 +102,6 @@ export function step(state) {
   }
 
   const rng = rngFrom(state.rng);
-  const food = placeFood(snake, state.cols, state.rows, rng);
+  const food = placeFood([...snake, ...(state.obstacles || [])], state.cols, state.rows, rng);
   return { ...state, snake, food, score: state.score + 1, rng: rng.state };
 }

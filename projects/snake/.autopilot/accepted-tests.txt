@@ -2,3 +2,4 @@ tests/s01.test.mjs
 tests/s02.test.mjs
 tests/s03.test.mjs
 tests/s04.test.mjs
+tests/s05.test.mjs
