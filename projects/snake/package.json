@@ -1,0 +1,10 @@
+{
+  "name": "glowtail",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Glowtail 夜光灵蛇：纯前端原创贪食蛇，无构建、无第三方依赖",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
